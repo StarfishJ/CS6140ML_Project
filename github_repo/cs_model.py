@@ -193,7 +193,9 @@ class DualHeadCS(nn.Module):
         else:
             kw = dict(is_decoder=True, add_cross_attention=False) \
                 if causal_mode == 'decoder' and not self.native_causal else {}
-            self.backbone = AutoModel.from_pretrained(backbone, **kw)
+            # fp32 master weights whatever dtype the checkpoint was saved in (XGLM ships fp16, which would otherwise
+            # be loaded as is); bf16 / fp16 come from autocast only
+            self.backbone = AutoModel.from_pretrained(backbone, dtype=torch.float32, **kw)
         hidden = self.backbone.config.hidden_size
         self.drop = nn.Dropout(dropout)
         self.sw_head = nn.Linear(hidden, 2)
@@ -301,7 +303,7 @@ def check_causal(model, batch, device, n_pos=32, seed=0):
 def check_future(model, batch, device, n_pos=32, seed=0):
     """Largest relative change of h_t when every real token after t is replaced by a random token (same length,
     same padding). Unlike check_causal, both passes have the same shape, so a causal model gives exactly the same
-    h_t (0, or float noise far below 1e-5) whatever its numerics; any dependence on the future shows up directly."""
+    h_t (0, or float noise far below 1e-5) whatever its precision; any dependence on the future shows up directly."""
     was_training = model.training
     model.eval()
     ids, att = batch['input_ids'].to(device), batch['attention_mask'].to(device)
