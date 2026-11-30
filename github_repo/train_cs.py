@@ -284,6 +284,9 @@ def main():
     ap.add_argument('--eval-every', type=int, default=500)
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--no-bf16', dest='bf16', action='store_false')
+    ap.add_argument('--grad-checkpointing', action='store_true',
+                    help='recompute backbone activations in the backward pass: same results, much less memory, ~30%% '
+                         'slower (needed for XGLM-564M on a 16 GB T4)')
     ap.add_argument('--fp16', action='store_true',
                     help='fp16 mixed precision with loss scaling, for GPUs without bf16 (T4); ignored when bf16 is used')
     ap.add_argument('--device', default='auto', help='auto (cuda, else mps, else cpu) | cuda | mps | cpu')
@@ -346,6 +349,8 @@ def main():
             print(f'WARNING: no labelled positions in {split} for {empty}')
 
     model = DualHeadCS(args.backbone, causal_mode=args.causal_mode).to(device)
+    if args.grad_checkpointing:
+        model.backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
     dur_w = None
     if args.dur_class_weight == 'balanced':
         wfile = args.out / 'dur_class_weight.json'

@@ -60,6 +60,25 @@ def test_native_decoder_is_causal():
     assert check_future(model, b, torch.device('cpu')) < 1e-6
 
 
+def test_gradient_checkpointing_same_gradients():
+    """Recomputing activations in the backward pass leaves the loss and the gradients unchanged."""
+    from transformers import XGLMConfig
+    b = random_batch()
+    cfg = XGLMConfig(vocab_size=120, d_model=32, num_layers=2, attention_heads=2, ffn_dim=64,
+                     max_position_embeddings=64, dropout=0.0, attention_dropout=0.0, activation_dropout=0.0)
+    grads = []
+    for ckpt in (False, True):
+        torch.manual_seed(0)
+        model = DualHeadCS(cfg, dropout=0.0).train()
+        if ckpt:
+            model.backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
+        sw, dur = model(b['input_ids'], b['attention_mask'])
+        loss, _ = MultitaskLoss(1.0, 0.5)(sw, dur, b['y_sw'], b['y_dur'])
+        loss.backward()
+        grads.append(torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None]))
+    assert torch.allclose(grads[0], grads[1], atol=1e-6)
+
+
 def test_future_check_catches_bidirectional():
     """Randomizing the tokens after t leaves h_t unchanged in causal modes and moves it in a bidirectional model."""
     torch.manual_seed(0)
