@@ -160,8 +160,8 @@ Joint = share of true switches anticipated *and* given the right length bin.
 | mBERT, λ₂ = 0.5, seed 43 (`mbert_l1-0.5_final_s43`) | 0.615 [0.612, 0.618] | 0.088 [0.086, 0.091] | 0.587 [0.584, 0.590] | 0.534 | 0.379 |
 | **XLM-R, λ₂ = 0.5 (`xlmr_l1-0.5_final`, main model)** | **0.627** [0.625, 0.630] | **0.085** [0.083, 0.088] | **0.591** [0.588, 0.595] | **0.540** | **0.387** |
 
-* **Reproducible.** XLM-R and mBERT seed 42 are within 0.001 of their Update 2 runs (GPU and precision changed);
-  every XLM-R pair is within 0.004. The two mBERT seeds differ by 0.0001 F1 (paired CI −0.001 to 0.001).
+* **Reproducible.** On a different GPU and precision, XLM-R is within 0.001 F1 of its Update 2 run (every pair
+  within 0.005) and mBERT seed 42 within 0.002. The two mBERT seeds differ by 0.0001 F1 (paired CI −0.001 to 0.001).
 * **XLM-R vs mBERT.** XLM-R is ahead by 0.013 F1 (paired CI 0.011–0.014) against both seeds, on all 15 pairs;
   σ is 0.002–0.003 lower (CI excludes 0). The two encoders rank the pairs almost identically (Spearman ρ = 0.98),
   so the remaining spread comes from the pairs: Korean and Japanese ≈ 0.8, Cantonese and Malay ≈ 0.53.
