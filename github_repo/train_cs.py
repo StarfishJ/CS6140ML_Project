@@ -248,6 +248,8 @@ def save_preds(rows, thresholds, path):
 def autocast(device, args):
     if device.type == 'cuda' and args.bf16:
         return torch.autocast('cuda', dtype=torch.bfloat16)
+    if device.type == 'cuda' and getattr(args, 'fp16', False):
+        return torch.autocast('cuda', dtype=torch.float16)
     return torch.autocast(device.type, enabled=False)
 
 
@@ -282,6 +284,8 @@ def main():
     ap.add_argument('--eval-every', type=int, default=500)
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--no-bf16', dest='bf16', action='store_false')
+    ap.add_argument('--fp16', action='store_true',
+                    help='fp16 mixed precision with loss scaling, for GPUs without bf16 (T4); ignored when bf16 is used')
     ap.add_argument('--device', default='auto', help='auto (cuda, else mps, else cpu) | cuda | mps | cpu')
     ap.add_argument('--select', choices=['auto', 'switch', 'duration'], default='auto',
                     help='checkpoint selection on validation: mean switch F1 or mean duration accuracy '
@@ -311,6 +315,7 @@ def main():
         args.device = 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'
     device = torch.device(args.device)
     args.bf16 = args.bf16 and device.type == 'cuda' and torch.cuda.is_bf16_supported()
+    args.fp16 = args.fp16 and device.type == 'cuda' and not args.bf16
     args.out.mkdir(parents=True, exist_ok=True)
     if not args.eval_only:
         (args.out / 'args.json').write_text(json.dumps({k: str(v) for k, v in vars(args).items()}, indent=2))
@@ -376,6 +381,7 @@ def main():
         dict(params=list(loss_fn.parameters()), lr=args.head_lr, weight_decay=0.0),
     ]
     opt = torch.optim.AdamW([g for g in groups if g['params']])
+    scaler = torch.amp.GradScaler('cuda', enabled=args.fp16)   # no-op unless --fp16
     steps_per_epoch = math.ceil(len(data.get('train', ())) / args.batch_size)  # no train data with --eval-only
     total = args.max_steps or steps_per_epoch * args.epochs
     warm = max(1, int(args.warmup * total))
@@ -415,9 +421,11 @@ def main():
                 sw, dur = model(b['input_ids'].to(device), b['attention_mask'].to(device))
             loss, parts = loss_fn(sw, dur, b['y_sw'].to(device), b['y_dur'].to(device))
             opt.zero_grad(set_to_none=True)
-            loss.backward()
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
+            scaler.step(opt)   # skips the step if fp16 gradients overflowed
+            scaler.update()
             sched.step()
             step += 1
             run['sw'] += float(parts['sw'])

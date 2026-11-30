@@ -46,6 +46,19 @@ def test_causal_modes_match_prefix():
         assert worst < 1e-5, (mode, worst)
 
 
+def test_native_decoder_is_causal():
+    """A decoder-only backbone (tiny random XGLM) passes the same check without any extra mask."""
+    from transformers import XGLMConfig
+    torch.manual_seed(0)
+    b = random_batch()
+    cfg = XGLMConfig(vocab_size=120, d_model=32, num_layers=2, attention_heads=2, ffn_dim=64,
+                     max_position_embeddings=64, dropout=0.0, attention_dropout=0.0, activation_dropout=0.0)
+    model = DualHeadCS(cfg, dropout=0.0)
+    assert model.native_causal
+    worst = check_causal(model, b, torch.device('cpu'), n_pos=40)
+    assert worst < 1e-5, worst
+
+
 def test_bidirectional_fails_check():
     """Negative control: without a causal mask, future tokens change h_t, so the check must catch it."""
     torch.manual_seed(0)

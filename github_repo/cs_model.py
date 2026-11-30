@@ -23,7 +23,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from transformers import AutoModel, PretrainedConfig
+from transformers import AutoConfig, AutoModel, PretrainedConfig
 
 from streaming_loader import (DEFAULT_DATA_DIR, DEFAULT_MANIFEST, PAIRS, SPLIT_NAMES, row_splits, sentence_starts,
                               targets, tokenize, utterances)
@@ -96,7 +96,15 @@ class WordEncoder:
 
     def __init__(self, tokenizer, max_len=256):
         self.tok, self.max_len = tokenizer, max_len
-        self.bos = tokenizer.cls_token_id if tokenizer.cls_token_id is not None else tokenizer.bos_token_id
+        # the start token the tokenizer itself prepends (<s> for XLM-R, [CLS] for mBERT, </s> for XGLM)
+        with_special = tokenizer('a', add_special_tokens=True)['input_ids']
+        plain = tokenizer('a', add_special_tokens=False)['input_ids']
+        if with_special[:1] != plain[:1]:
+            self.bos = with_special[0]
+        else:
+            self.bos = tokenizer.cls_token_id if tokenizer.cls_token_id is not None else tokenizer.bos_token_id
+        if self.bos is None:
+            self.bos = tokenizer.eos_token_id
         self.lone_space = tokenizer.get_vocab().get('\u2581')  # SentencePiece word-start piece (XLM-R)
         self.truncated_positions = 0
 
@@ -155,21 +163,36 @@ def collate(batch, pad_id):
 
 
 # ---------------------------------------------------------------- model
+# decoder-only backbones pre-trained left to right: causal by construction, loaded as they are
+NATIVE_CAUSAL = {'xglm', 'gpt2', 'bloom', 'qwen2', 'llama', 'mistral', 'gemma', 'gemma2'}
+
+
+def is_native_causal(backbone):
+    cfg = backbone if isinstance(backbone, PretrainedConfig) else AutoConfig.from_pretrained(backbone)
+    return cfg.model_type in NATIVE_CAUSAL
+
+
 class DualHeadCS(nn.Module):
     """Shared causal backbone + switch head (2 classes) + duration head (3 classes), applied at every token.
     causal_mode='decoder': load the encoder with is_decoder=True, so the library builds the causal mask (the same
     path its causal-LM heads use). causal_mode='manual': build the [B, 1, L, L] causal + padding mask ourselves.
-    Both are checked by check_causal(); 'none' (bidirectional) exists only as a negative control in the tests."""
+    Both are checked by check_causal(); 'none' (bidirectional) exists only as a negative control in the tests.
+    A decoder-only backbone (NATIVE_CAUSAL, e.g. XGLM) was pre-trained left to right and is causal by construction:
+    it is loaded unchanged with causal_mode='decoder' and passes the same check."""
 
     def __init__(self, backbone, dropout=0.1, causal_mode='decoder'):
         super().__init__()
         self.causal_mode = causal_mode
+        self.native_causal = is_native_causal(backbone)
+        if self.native_causal and causal_mode != 'decoder':
+            raise ValueError('a decoder-only backbone is always causal; use causal_mode="decoder"')
         if isinstance(backbone, PretrainedConfig):  # tests: tiny random model, no download
-            if causal_mode == 'decoder':
+            if causal_mode == 'decoder' and not self.native_causal:
                 backbone.is_decoder = True
             self.backbone = AutoModel.from_config(backbone)
         else:
-            kw = dict(is_decoder=True, add_cross_attention=False) if causal_mode == 'decoder' else {}
+            kw = dict(is_decoder=True, add_cross_attention=False) \
+                if causal_mode == 'decoder' and not self.native_causal else {}
             self.backbone = AutoModel.from_pretrained(backbone, **kw)
         hidden = self.backbone.config.hidden_size
         self.drop = nn.Dropout(dropout)
