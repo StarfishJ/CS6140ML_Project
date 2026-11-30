@@ -8,7 +8,7 @@ scoring by switch type; duration class weights.
 import torch
 from transformers import BertConfig
 
-from cs_model import PAIR_NAMES, DualHeadCS, MultitaskLoss, check_causal, collate
+from cs_model import PAIR_NAMES, DualHeadCS, MultitaskLoss, check_causal, check_future, collate
 
 
 def tiny_config():
@@ -57,6 +57,16 @@ def test_native_decoder_is_causal():
     assert model.native_causal
     worst = check_causal(model, b, torch.device('cpu'), n_pos=40)
     assert worst < 1e-5, worst
+    assert check_future(model, b, torch.device('cpu')) < 1e-6
+
+
+def test_future_check_catches_bidirectional():
+    """Randomizing the tokens after t leaves h_t unchanged in causal modes and moves it in a bidirectional model."""
+    torch.manual_seed(0)
+    b = random_batch()
+    for mode in ('decoder', 'manual'):
+        assert check_future(DualHeadCS(tiny_config(), dropout=0.0, causal_mode=mode), b, torch.device('cpu')) < 1e-6
+    assert check_future(DualHeadCS(tiny_config(), dropout=0.0, causal_mode='none'), b, torch.device('cpu')) > 1e-3
 
 
 def test_bidirectional_fails_check():

@@ -34,7 +34,7 @@ import torch
 from transformers import AutoTokenizer
 
 from cs_model import (CS_TYPES, DEFAULT_CACHE, FILE_OF, META, PAIR_NAMES, DualHeadCS, MultitaskLoss, WordEncoder,
-                      check_causal, collate, load_records)
+                      check_causal, check_future, collate, load_records)
 from streaming_loader import DEFAULT_DATA_DIR
 
 GRID = [i / 100 for i in range(1, 96)]
@@ -366,10 +366,15 @@ def main():
 
     if args.eval_only:
         model.load_state_dict(torch.load(args.out / 'best.pt', map_location=device))
-    worst = check_causal(model, collate(data['val'][:16], pad_id), device)
-    write(dict(event='causal_check', max_abs_diff=worst, tol=args.causal_tol, passed=worst <= args.causal_tol))
-    if worst > args.causal_tol:
-        raise SystemExit(f'causal check failed ({worst:.2e} > {args.causal_tol}); try --causal-mode manual')
+    probe = collate(data['val'][:16], pad_id)
+    worst = check_causal(model, probe, device)
+    future = check_future(model, probe, device)   # same length, future tokens randomized: must not move h_t
+    passed = worst <= args.causal_tol and future <= 1e-5
+    write(dict(event='causal_check', max_abs_diff=worst, tol=args.causal_tol, future_randomized_diff=future,
+               passed=passed))
+    if not passed:
+        raise SystemExit(f'causal check failed (prefix {worst:.2e} > {args.causal_tol} or future {future:.2e} > 1e-5); '
+                         'try --causal-mode manual')
 
     no_decay = lambda n: n.endswith('bias') or 'LayerNorm' in n or 'layer_norm' in n
     groups = [

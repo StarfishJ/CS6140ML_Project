@@ -295,3 +295,29 @@ def check_causal(model, batch, device, n_pos=32, seed=0):
         worst = max(worst, ((h2[0, t] - ref).abs().max() / ref.abs().max().clamp(min=1e-12)).item())
     model.train(was_training)
     return worst
+
+
+@torch.no_grad()
+def check_future(model, batch, device, n_pos=32, seed=0):
+    """Largest relative change of h_t when every real token after t is replaced by a random token (same length,
+    same padding). Unlike check_causal, both passes have the same shape, so a causal model gives exactly the same
+    h_t (0, or float noise far below 1e-5) whatever its numerics; any dependence on the future shows up directly."""
+    was_training = model.training
+    model.eval()
+    ids, att = batch['input_ids'].to(device), batch['attention_mask'].to(device)
+    h = model.encode(ids, att).float()
+    rng = random.Random(seed)
+    cand = [(i, t) for i in range(ids.shape[0]) for t in (batch['y_sw'][i] >= 0).nonzero().flatten().tolist()
+            if t + 1 < int(att[i].sum())]
+    vocab = model.backbone.get_input_embeddings().weight.shape[0]
+    worst = 0.0
+    for i, t in rng.sample(cand, min(n_pos, len(cand))):
+        ids2 = ids.clone()
+        n = int(att[i].sum())
+        g = torch.Generator().manual_seed(rng.randrange(10 ** 9))
+        ids2[i, t + 1:n] = torch.randint(5, vocab, (n - t - 1,), generator=g).to(device)
+        ref = h[i, t]
+        worst = max(worst, ((model.encode(ids2, att).float()[i, t] - ref).abs().max()
+                            / ref.abs().max().clamp(min=1e-12)).item())
+    model.train(was_training)
+    return worst
