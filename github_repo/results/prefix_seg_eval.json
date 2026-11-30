@@ -1,0 +1,55 @@
+{
+ "run": "runs/xlmr_l1-0.5_final",
+ "pairs": {
+  "Chinese–English": {
+   "positions": 107987,
+   "changed_inputs": 109,
+   "changed_inputs_rate": 0.00101,
+   "switch_decision_flipped": 1,
+   "duration_bin_changed": 5
+  },
+  "Cantonese–English": {
+   "positions": 109528,
+   "changed_inputs": 678,
+   "changed_inputs_rate": 0.00619,
+   "switch_decision_flipped": 3,
+   "duration_bin_changed": 7
+  },
+  "Japanese–English": {
+   "positions": 72723,
+   "changed_inputs": 405,
+   "changed_inputs_rate": 0.00557,
+   "switch_decision_flipped": 1,
+   "duration_bin_changed": 4
+  },
+  "Vietnamese–English": {
+   "positions": 91679,
+   "changed_inputs": 542,
+   "changed_inputs_rate": 0.00591,
+   "switch_decision_flipped": 0,
+   "duration_bin_changed": 0
+  }
+ },
+ "whole_utterance_segmentation": {
+  "f1_mean": 0.6275,
+  "sd_f1": 0.0851,
+  "dur_acc_mean": 0.5913,
+  "f1_per_pair": {
+   "Chinese–English": 0.6237,
+   "Cantonese–English": 0.5428,
+   "Japanese–English": 0.7765,
+   "Vietnamese–English": 0.5597
+  }
+ },
+ "prefix_only_segmentation": {
+  "f1_mean": 0.6275,
+  "sd_f1": 0.0851,
+  "dur_acc_mean": 0.5913,
+  "f1_per_pair": {
+   "Chinese–English": 0.6237,
+   "Cantonese–English": 0.5427,
+   "Japanese–English": 0.7764,
+   "Vietnamese–English": 0.5597
+  }
+ }
+}

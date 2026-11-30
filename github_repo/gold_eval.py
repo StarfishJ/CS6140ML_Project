@@ -5,8 +5,9 @@ answer: Y = automatic label right, N = wrong, A = ambiguous. Rules used:
     script, but whether they are a language switch is debatable;
   * numbers -> A (language-neutral; a number split at its decimal point, 7 / 6, too);
   * common Latin-script abbreviations (CEO, AI, QR, DNA, NTD) -> English, so a switch to them is Y;
-  * boundary_ok judges only the word in brackets, at the granularity of the shipped segmenters. A reviewer may overrule a row by writing Y / N / A in
-'reviewer_answer' (and 'reviewer_boundary'); otherwise the annotator's answer counts.
+  * boundary_ok judges only the word in brackets, at the granularity of the shipped segmenters.
+A reviewer may overrule a row by writing Y / N / A in 'reviewer_answer' (and 'reviewer_boundary'); otherwise the
+annotator's answer counts.
 
 Per pair and kind: counts, strict accuracy (A counted as wrong), lenient accuracy (A left out), Wilson 95%
 intervals. 'switch' rows estimate the precision of the switch labels, 'random' rows the word-level label accuracy
