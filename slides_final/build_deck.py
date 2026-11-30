@@ -1,0 +1,520 @@
+"""Build the Final presentation (python-pptx). Numbers come from the team repo's runs/ and results/.
+
+Run: python build_deck.py   ->  Final_Presentation.pptx next to this file.
+Values marked TBD (mBERT, still training) are drawn in red; fill MBERT below and rebuild.
+"""
+import json
+from pathlib import Path
+
+from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Emu, Inches, Pt
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent / 'github_repo'
+OUT = HERE / 'Final_Presentation.pptx'
+
+# ---- palette (from the Update 2 deck) and fonts ----
+NAVY = RGBColor(0x1B, 0x22, 0x30)
+BLUE = RGBColor(0x1A, 0x5F, 0xD1)
+ICE = RGBColor(0xDF, 0xE8, 0xF7)
+PAPER = RGBColor(0xF6, 0xF5, 0xF1)
+GREY = RGBColor(0x5B, 0x64, 0x72)
+LIGHT = RGBColor(0xB2, 0xB9, 0xC5)
+ORANGE = RGBColor(0xE0, 0x7A, 0x1F)
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+RED = RGBColor(0xD0, 0x21, 0x21)
+HEAD, BODY = 'Calibri', 'Calibri'
+
+# ---- data ----
+final = json.load(open(REPO / 'runs/xlmr_l1-0.5_final/results.json'))
+fa = json.load(open(REPO / 'results/final_analysis.json'))
+err = json.load(open(REPO / 'runs/xlmr_l1-0.5_final/error_analysis.json'))['all']
+NAIVE = {'Korean–English': .675, 'Japanese–English': .524, 'Hindi–English': .624, 'German–English': .417,
+         'German–French': .417, 'Chinese–English': .369, 'French–English': .370, 'Arabic–English': .381,
+         'Russian–English': .348, 'Filipino–English': .491, 'Spanish–English': .353, 'Vietnamese–English': .349,
+         'Italian–English': .347, 'Cantonese–English': .364, 'Malay–English': .361}   # Update 1/2 baseline, test
+_mb = REPO / 'runs/mbert_l1-0.5_final/results.json'   # final mBERT, seed 42; seed 43 shown in the slide 5 footnote
+MBERT = None
+if _mb.exists():
+    _r = json.load(open(_mb))
+    MBERT = {'f1': round(_r['summary']['f1_mean'], 3), 'sd': _r['summary']['universality_sd_f1'],
+             'pairs': {p: v['switch']['f1'] for p, v in _r['pair_results'].items()}}
+    _s43 = REPO / 'runs/mbert_l1-0.5_final_s43/results.json'
+    if _s43.exists():
+        MBERT['f1_s43'] = round(json.load(open(_s43))['summary']['f1_mean'], 3)
+
+pr = final['pair_results']
+pairs = sorted(pr, key=lambda p: -pr[p]['switch']['f1'])
+xl = fa['models']['XLM-R']; do = fa['models']['dur-only']
+types = final['switch_types']['boundary']['groups']
+
+prs = Presentation()
+prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+BLANK = prs.slide_layouts[6]
+W, H = 13.333, 7.5
+
+
+def box(slide, x, y, w, h, fill=None, line=None, shape=MSO_SHAPE.RECTANGLE, name=None, radius=None):
+    s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    if fill is None:
+        s.fill.background()
+    else:
+        s.fill.solid(); s.fill.fore_color.rgb = fill
+    if line is None:
+        s.line.fill.background()
+    else:
+        s.line.color.rgb = line; s.line.width = Pt(1)
+    s.shadow.inherit = False
+    if radius is not None and shape == MSO_SHAPE.ROUNDED_RECTANGLE:
+        s.adjustments[0] = radius
+    if name: s.name = name
+    return s
+
+
+def text(slide, x, y, w, h, runs, size=16, color=NAVY, bold=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP,
+         font=BODY, name=None, spacing=None):
+    """runs: str, or list of paragraphs; a paragraph is str or list of (text, {size,color,bold,italic,font})."""
+    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    if name: tb.name = name
+    tf = tb.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    tf.vertical_anchor = anchor
+    paras = [runs] if isinstance(runs, str) else runs
+    for i, para in enumerate(paras):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        if spacing: p.space_after = Pt(spacing)
+        for t, o in ([(para, {})] if isinstance(para, str) else para):
+            r = p.add_run(); r.text = t
+            f = r.font; f.name = o.get('font', font); f.size = Pt(o.get('size', size))
+            f.bold = o.get('bold', bold); f.italic = o.get('italic', False)
+            f.color.rgb = o.get('color', color)
+    return tb
+
+
+def header(slide, kicker, title):
+    text(slide, 0.6, 0.38, 12, 0.3, kicker.upper(), size=12, color=BLUE, bold=True, name='Kicker')
+    text(slide, 0.6, 0.68, 12.1, 0.8, title, size=32, color=NAVY, bold=True, font=HEAD, name='Title')
+
+
+def footer(slide, n):
+    text(slide, 0.6, 7.05, 9, 0.25, 'CS6140 · Final · Predictive multitask learning for streaming code-switching',
+         size=10, color=GREY, name='Footer')
+    text(slide, 12.2, 7.05, 0.55, 0.25, str(n), size=10, color=GREY, align=PP_ALIGN.RIGHT, name='Slide number')
+
+
+def stat(slide, x, y, w, value, label, color=BLUE, vsize=48, tbd=False, h=1.75):
+    box(slide, x, y, w, h, fill=ICE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08, name='Stat card')
+    text(slide, x + 0.25, y + 0.15, w - 0.5, 0.85, value, size=vsize, color=RED if tbd else color, bold=True,
+         font=HEAD, name='Stat value')
+    text(slide, x + 0.25, y + h - 0.7, w - 0.5, 0.65, label, size=13, color=GREY, name='Stat label')
+
+
+def badge(slide, x, y, label, fill=BLUE, d=0.5, size=16):
+    c = box(slide, x, y, d, d, fill=fill, shape=MSO_SHAPE.OVAL, name='Badge')
+    tf = c.text_frame; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER; tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    r = p.add_run(); r.text = label; r.font.size = Pt(size); r.font.bold = True; r.font.color.rgb = WHITE
+    r.font.name = HEAD
+
+
+def style_chart(ch, legend=True, maxv=None, fmt='0.00', label_size=11):
+    ch.font.size = Pt(12); ch.font.name = BODY; ch.font.color.rgb = GREY
+    ch.has_legend = legend
+    if legend:
+        ch.legend.position = XL_LEGEND_POSITION.TOP; ch.legend.include_in_layout = False
+        ch.legend.font.size = Pt(12)
+    va = ch.value_axis
+    va.has_major_gridlines = True; va.major_gridlines.format.line.color.rgb = RGBColor(0xE4, 0xE6, 0xEA)
+    va.format.line.fill.background(); va.tick_labels.font.size = Pt(11); va.tick_labels.number_format = fmt
+    va.tick_labels.number_format_is_linked = False
+    va.minimum_scale = 0
+    if maxv: va.maximum_scale = maxv
+    ca = ch.category_axis; ca.format.line.color.rgb = LIGHT; ca.tick_labels.font.size = Pt(11)
+    ca.has_major_gridlines = False
+    pl = ch.plots[0]; pl.has_data_labels = True
+    dl = pl.data_labels; dl.font.size = Pt(label_size); dl.number_format = fmt.replace('0.00', '.00') if False else fmt
+    dl.number_format_is_linked = False; dl.position = XL_LABEL_POSITION.OUTSIDE_END
+
+
+def color_series(ch, colors):
+    for s, c in zip(ch.plots[0].series, colors):
+        s.format.fill.solid(); s.format.fill.fore_color.rgb = c
+
+
+def notes(slide, t):
+    slide.notes_slide.notes_text_frame.text = t
+
+
+def f3(v):
+    return f'{v:.3f}'.lstrip('0') if v < 1 else f'{v:.3f}'
+
+
+n = 0
+def new(kicker=None, title=None, bg=WHITE):
+    global n
+    n += 1
+    s = prs.slides.add_slide(BLANK)
+    s.background.fill.solid(); s.background.fill.fore_color.rgb = bg
+    if title: header(s, kicker, title); footer(s, n)
+    return s
+
+
+# 1 ---- title
+s = new(bg=NAVY)
+text(s, 0.8, 1.6, 11.5, 0.4, 'CS6140 MACHINE LEARNING · FINAL PRESENTATION', size=14, color=LIGHT, bold=True)
+text(s, 0.8, 2.1, 11.5, 1.8, 'Predictive Multitask Learning for Streaming Code-Switching', size=44, color=WHITE,
+     bold=True, font=HEAD)
+text(s, 0.8, 3.95, 11.5, 0.9, 'Anticipating the next language switch, and how long it lasts, from the prefix alone, '
+     'on all 15 SwitchLingua pairs', size=20, color=ICE)
+text(s, 0.8, 5.5, 11.5, 0.4, 'Huanhuan Yan · Jiaming Li · Yuchen Huang · Zaixun Li', size=18, color=WHITE)
+text(s, 0.8, 5.95, 11.5, 0.4, 'Northeastern University', size=14, color=LIGHT)
+notes(s, 'Speaker 1. Introduce the team and the goal in one sentence: while a bilingual person types or speaks, '
+      'predict whether the next word will switch language and how long the new-language stretch will be. '
+      'Update 1 built the data pipeline, Update 2 the causal dual-head model; today is the final synthesis: final '
+      'scores, universality, what multitask learning buys, where the model fails, and a live demo. '
+      'Suggested split (12 min): Speaker 1 slides 1-3, Speaker 2 slides 4-6, Speaker 3 slides 7-9, Speaker 4 slides 10-13.')
+
+# 2 ---- task
+s = new('The task', 'Predict the switch before the next word exists')
+words = [('I', 'en'), ('want', 'en'), ('to', 'en'), ('먹어요', 'ko'), ('맛있어요', 'ko'), ('today', 'en')]
+x = 0.7
+for i, (w_, lang) in enumerate(words):
+    seen = i <= 2
+    wd = 1.0 if lang == 'en' and len(w_) <= 4 else (1.45 if lang == 'en' else (1.25 if len(w_) <= 3 else 1.6))
+    box(s, x, 1.85, wd, 0.75, fill=(BLUE if lang == 'en' else ORANGE) if seen else WHITE,
+        line=None if seen else LIGHT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15, name='Word')
+    text(s, x, 1.85, wd, 0.75, w_, size=20, bold=True, color=WHITE if seen else LIGHT, align=PP_ALIGN.CENTER,
+         anchor=MSO_ANCHOR.MIDDLE, font=HEAD if lang == 'en' else 'Apple SD Gothic Neo')
+    x += wd + 0.15
+text(s, 0.7, 2.75, 7.5, 0.4, [[('At ', {}), ('to', {'bold': True}), (', the model sees only the filled words: '
+     'x₁ … xₜ. Never xₜ₊₁, never the punctuation after xₜ.', {})]], size=15, color=GREY)
+cards = [('y_sw', 'Switch', '1 if xₜ₊₁ is in the other language.\nAt "to": 1 (Korean comes next).'),
+         ('y_dur', 'Duration', 'Length of the new span: 1–2 / 3–6 / 7+ words (−1 = no switch).\nAt "to": 1–2.'),
+         ('σ', 'Universality', 'Same method on all 15 pairs: Anticipatory F1 per pair and its SD across pairs.')]
+for i, (sym, ttl, body) in enumerate(cards):
+    cx = 0.7 + i * 4.05
+    box(s, cx, 3.6, 3.8, 2.9, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06, name='Card')
+    text(s, cx + 0.3, 3.85, 3.2, 0.6, sym, size=28, color=BLUE, bold=True, font=HEAD)
+    text(s, cx + 0.3, 4.5, 3.2, 0.4, ttl, size=18, color=NAVY, bold=True)
+    text(s, cx + 0.3, 5.0, 3.2, 1.4, body, size=14, color=GREY)
+box(s, 9.1, 1.75, 3.5, 1.5, fill=ICE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08, name='Data card')
+text(s, 9.35, 1.88, 3.1, 1.3, [[('15 pairs · 6.2M word positions', {'bold': True, 'color': NAVY})],
+     '7 scripts, 7 families, incl. German–French; 7–26% of positions are switches'], size=14, color=GREY)
+notes(s, 'Speaker 1. Walk through the example. Standing on "to" we may only use "I want to". The switch label is 1 '
+      'because the next word is Korean; the duration label is the 1–2 word bin because the Korean stretch has two '
+      'words. Data: SwitchLingua text, all 15 pairs, 6.2 million labelled word positions; word language labels are '
+      'automatic (Unicode script, word frequencies, a MuRIL tagger for romanized Hindi). The central question is '
+      'universality: does one method work equally well across typologically different pairs?')
+
+# 3 ---- model
+s = new('Method', 'One causal encoder, two heads')
+steps = [('Word-by-word input', 'BOS + each word tokenized alone; no subword crosses into xₜ₊₁'),
+         ('Shared encoder, causal mask', 'XLM-R or mBERT base; token j attends only to tokens ≤ j'),
+         ('Read hₜ', 'hidden state at the last subword of xₜ'),
+         ('Two linear heads', 'switch (2 classes) · duration (3 classes)')]
+for i, (a, b_) in enumerate(steps):
+    y = 1.75 + i * 1.2
+    badge(s, 0.7, y + 0.1, str(i + 1))
+    text(s, 1.45, y, 5.4, 0.4, a, size=18, bold=True)
+    text(s, 1.45, y + 0.42, 5.4, 0.6, b_, size=14, color=GREY)
+box(s, 7.3, 1.75, 5.4, 2.2, fill=NAVY, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06, name='Loss card')
+text(s, 7.6, 1.95, 4.9, 0.5, 'L = λ₁·L_sw + λ₂·L_dur', size=26, color=WHITE, bold=True, font=HEAD)
+text(s, 7.6, 2.6, 4.9, 1.3, ['Both cross-entropy, ignore_index = −1: the duration head learns only where a switch '
+     'follows (7–26% of words).', 'λ₁ = 1, λ₂ = 0.5 (best of the Update 2 weighting study).'], size=14, color=ICE,
+     spacing=6)
+box(s, 7.3, 4.2, 5.4, 2.3, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06, name='Check card')
+text(s, 7.6, 4.4, 4.9, 0.4, 'Causality is tested, not assumed', size=18, bold=True)
+text(s, 7.6, 4.9, 4.9, 1.5, ['One pass = each prefix alone (max diff 7 × 10⁻⁷).',
+     'A bidirectional encoder fails the same check.', '13 unit tests; check repeated before every run.'],
+     size=14, color=GREY, spacing=4)
+notes(s, 'Speaker 1. The model from Update 2, unchanged for the final runs. Each word is tokenized on its own, so no '
+      'subword piece reaches into the next word. The encoder runs with a causal mask; we read the hidden state at '
+      'the last subword of the current word and feed two linear heads. The duration loss ignores every position '
+      'without a switch, so duration is learned from about one word in ten. We keep lambda-2 = 0.5, the best fixed '
+      'weight from Update 2. Causality is checked numerically before every run. Hand over to Speaker 2.')
+
+# 4 ---- since update 2
+s = new('Progress since Update 2', 'What the final stage added')
+items = [('Switch types', 'every test position scored as inter- or intra-sentential, macro average'),
+         ('Duration ablation', 'duration head alone vs. multitask; a class-weighted duration loss'),
+         ('Robust estimates', 'second mBERT seed; bootstrap 95% CIs over source rows'),
+         ('Error analysis', 'hits vs. false alarms vs. misses, by kind'),
+         ('Leakage audit', 'end to end, from raw text to prediction'),
+         ('Streaming demo', 'switch probability and anticipated span, word by word')]
+for i, (a, b_) in enumerate(items):
+    col, row = i % 2, i // 2
+    cx, cy = 0.7 + col * 6.1, 1.8 + row * 1.25
+    badge(s, cx, cy + 0.08, str(i + 1))
+    text(s, cx + 0.75, cy, 5.1, 0.4, a, size=18, bold=True)
+    text(s, cx + 0.75, cy + 0.42, 5.1, 0.6, b_, size=14, color=GREY)
+box(s, 0.7, 5.6, 11.9, 1.0, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.1, name='Not done card')
+text(s, 1.0, 5.72, 11.4, 0.8, [[('Planned but not done: ', {'bold': True, 'color': NAVY}),
+     ('ordinal regression for duration; a natively causal decoder (XGLM) is training. ', {}),
+     ('Also done: ', {'bold': True, 'color': NAVY}), ('label check for the two Chinese pairs; prefix-only segmentation measured.', {})]],
+     size=14, color=GREY, anchor=MSO_ANCHOR.MIDDLE)
+notes(s, 'Speaker 2. Six additions since Update 2, each answering a final checklist item or a gap we listed in '
+      'Update 2: switch-type scoring, a duration-only ablation and a class-weighted duration loss, a second mBERT seed with bootstrap confidence '
+      'intervals, an error analysis, an end-to-end leakage audit and the demo. Be upfront about what we did not do: '
+      'ordinal regression; the natively causal decoder is still training. We also checked 200 labels of the two '
+      'Chinese pairs and measured prefix-only segmentation. The final runs used the same code and '
+      'settings on a free Kaggle T4 GPU; XLM-R reproduces Update 2 within .001 F1, mBERT within .002.')
+
+# 5 ---- final synthesis
+s = new('Final performance synthesis', 'XLM-R: .627 Anticipatory F1, .591 duration accuracy')
+stat(s, 0.7, 1.7, 3.8, f3(xl['f1_mean']), f'Anticipatory F1, mean of 15 pairs\n95% CI {f3(xl["f1_mean_ci95"][0])}–{f3(xl["f1_mean_ci95"][1])}', h=1.65)
+stat(s, 0.7, 3.5, 3.8, f3(xl['dur_acc_mean']), f'Duration accuracy at true switches\n95% CI {f3(xl["dur_acc_ci95"][0])}–{f3(xl["dur_acc_ci95"][1])}', h=1.65)
+stat(s, 0.7, 5.3, 3.8, f'{final["summary"]["joint_hit_rate_mean"]*100:.0f}%', 'of switches anticipated AND given the right length',
+     color=ORANGE, vsize=40, h=1.5)
+cd = CategoryChartData()
+cats = ['Always switch', 'Current word', 'mBERT', 'XLM-R']
+cd.categories = cats
+cd.add_series('Anticipatory F1', (.189, .426, MBERT['f1'] if MBERT else .614, float(f3(xl['f1_mean']))))
+gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(5.0), Inches(1.7), Inches(7.7), Inches(4.6), cd)
+ch = gf.chart; style_chart(ch, legend=False, maxv=0.8, fmt='.000', label_size=14); ch.has_title = False
+ch.plots[0].gap_width = 60
+pts = ch.plots[0].series[0].points
+for i, c in enumerate([LIGHT, LIGHT, ORANGE, BLUE]):
+    pts[i].format.fill.solid(); pts[i].format.fill.fore_color.rgb = c
+text(s, 5.0, 6.35, 7.7, 0.5, ('mBERT bar: Update 2 seed 42 until the final mBERT runs finish (TBD). ' if not MBERT else '')
+     + ((f'mBERT: seed 42 (seed 43: {MBERT["f1_s43"]:.3f}). '.replace('0.', '.') if 'f1_s43' in MBERT else 'mBERT: seed 42. ') if MBERT else '') + 'Baselines see only xₜ; all thresholds tuned on validation; test split.', size=11,
+     color=RED if not MBERT else GREY)
+notes(s, 'Speaker 2 (checklist: final performance synthesis). Final Anticipatory F1 is .627, confidence interval '
+      '.625 to .630 from bootstrapping source rows, so the interval is tight. Duration accuracy at true switches is '
+      '.591. Both are far above the baselines (.426 and .511). The orange card is the honest deployment number: only '
+      'about 39 percent of real switches are both anticipated and given the right length bin.')
+
+# 6 ---- universality
+s = new('Universality metric σ', 'Every pair improves; XLM-R varies least, but gaps remain')
+cd = CategoryChartData()
+cd.categories = [p.replace('–English', '').replace('German–French', 'Ger–Fr') for p in pairs]
+cd.add_series('Naive (current word)', [NAIVE[p] for p in pairs])
+if MBERT: cd.add_series('mBERT', [MBERT['pairs'][p] for p in pairs])
+cd.add_series('XLM-R (final)', [pr[p]['switch']['f1'] for p in pairs])
+gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.5), Inches(1.6), Inches(8.6), Inches(5.3), cd)
+ch = gf.chart; style_chart(ch, legend=True, maxv=0.9, fmt='.00', label_size=8)
+ch.plots[0].has_data_labels = False
+ch.plots[0].gap_width = 50; ch.plots[0].overlap = -10
+color_series(ch, [LIGHT] + ([ORANGE] if MBERT else []) + [BLUE])
+ch.category_axis.tick_labels.font.size = Pt(10)
+rows = [('Naive', '.102', False), ('mBERT', f3(MBERT['sd']) if MBERT else '.087*', not MBERT),
+        ('XLM-R', f3(xl['sd_f1']), False)]
+text(s, 9.5, 1.7, 3.3, 0.4, 'σ = SD of F1 across 15 pairs', size=14, color=GREY, bold=True)
+for i, (m, v, tbd) in enumerate(rows):
+    y = 2.2 + i * 0.95
+    box(s, 9.5, y, 3.3, 0.8, fill=ICE if m == 'XLM-R' else PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15,
+        name='Sigma row')
+    text(s, 9.75, y, 1.5, 0.8, m, size=16, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 11.0, y, 1.6, 0.8, v, size=26, bold=True, color=RED if tbd else (BLUE if m == 'XLM-R' else GREY),
+         anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.RIGHT, font=HEAD)
+gains = [pr[p]['switch']['f1'] - NAIVE[p] for p in pairs]
+improved = sum(g > 0 for g in gains)
+text(s, 9.5, 5.1, 3.3, 1.85, [[(f'{improved}/15 pairs improve over the baseline (+{min(gains):.2f} to +{max(gains):.2f}).'
+     .replace('+0.', '+.'), {'bold': True, 'color': NAVY})],
+     'XLM-R σ 95% CI ' + f'{f3(xl["sd_f1_ci95"][0])}–{f3(xl["sd_f1_ci95"][1])}. Korean, Japanese ≈ .8; Cantonese, Malay ≈ .53.',
+     f'SD of the gain over always-switch grows .080 → {f3(final["summary"]["universality_sd_gain"])}: '
+     'models gain most where words mark sentence ends.'] +
+     (['* Update 2 value; final runs TBD'] if not MBERT else []), size=12, color=GREY, spacing=3)
+notes(s, 'Speaker 2 (checklist: universality metric). Sigma is the standard deviation of F1 across the 15 pairs. '
+      'It falls from .102 for the naive baseline to .085 for XLM-R, the lowest of the paradigms, with mBERT just '
+      'above. First point: every one of the 15 pairs improves over the baseline, from +.09 (Filipino) to +.27 '
+      '(German). Universality here means consistent performance across pairs, and that is not reached yet: Korean '
+      'and Japanese are near .8, Cantonese and Malay near .53. The spread follows typology: in Korean and Japanese '
+      'the verb ending itself tells you a sentence is ending. Caveat: raw F1 rises with a pair\'s switch rate; '
+      'measured as the gain over always-switch, the spread grows from .080 to .098, because the model gains most '
+      'on those languages. Hand over to Speaker 3.')
+
+# 7 ---- burstiness
+s = new('Burstiness: does multitask learning help duration?', 'Yes, slightly, on all 15 pairs')
+cd = CategoryChartData()
+cd.categories = ['1–2 words', '3–6 words', '7+ words']
+cd.add_series('Duration head alone', [do['dur_bin_recall_mean_over_pairs'][b] for b in ('1-2', '3-6', '7+')])
+cd.add_series('Multitask', [xl['dur_bin_recall_mean_over_pairs'][b] for b in ('1-2', '3-6', '7+')])
+dw = fa['models'].get('durw')
+if dw:
+    cd.add_series('Multitask, class-weighted', [dw['dur_bin_recall_mean_over_pairs'][b] for b in ('1-2', '3-6', '7+')])
+gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.5), Inches(1.6), Inches(7.4), Inches(4.9), cd)
+ch = gf.chart; style_chart(ch, legend=True, maxv=0.8, fmt='.00', label_size=12)
+ch.plots[0].gap_width = 70; color_series(ch, [LIGHT, BLUE] + ([ORANGE] if dw else []))
+text(s, 0.6, 6.5, 7.3, 0.4, 'Recall per length bin at true switches, mean of 15 pairs (XLM-R, same data and selection rule)',
+     size=11, color=GREY)
+c = fa['comparisons']['XLM-R:dur-only:dur_acc']
+stat(s, 8.4, 1.75, 4.3, f'+{c["diff"]:.3f}'.replace('0.', '.'), f'duration accuracy, multitask vs. alone\n'
+     f'({f3(do["dur_acc_mean"])} → {f3(xl["dur_acc_mean"])}; 95% CI +{c["diff_ci95"][0]:.3f} to +{c["diff_ci95"][1]:.3f})'
+     .replace('+0.', '+.'))
+stat(s, 8.4, 3.7, 4.3, f'{c["pairs_A_better"]} / 15', 'pairs where multitask is better (+.004 to +.019)')
+if dw:
+    cw = fa['comparisons']['XLM-R:durw:dur_acc']
+    r = lambda m, b: f"{m['dur_bin_recall_mean_over_pairs'][b]:.2f}".replace('0.', '.')
+    text(s, 8.4, 5.55, 4.3, 1.45, [[('Weak spot: 3–6 words. ', {'bold': True, 'color': NAVY}),
+         (f'Class weighting lifts their recall {r(xl, "3-6")} → {r(dw, "3-6")} but costs 1–2 '
+          f'({r(xl, "1-2")} → {r(dw, "1-2")}): accuracy −{cw["diff"]:.3f}'.replace('0.', '.') +
+          ', so we keep the unweighted model.', {})]], size=13, color=GREY)
+else:
+    text(s, 8.4, 5.65, 4.3, 1.3, [[('Weak spot: ', {'bold': True, 'color': NAVY}),
+         ('3–6 word bursts are recalled only 30% of the time and predicted for 14% of switches, though they are 24%.', {})]],
+         size=14, color=GREY)
+notes(s, 'Speaker 3 (checklist: did multitask improve burstiness?). We trained the same encoder on duration alone '
+      'and compared at the same switches with the same checkpoint rule. Multitask is better by .008 accuracy, the '
+      'bootstrap interval is entirely above zero, and it wins on all 15 pairs. So the switch task helps the duration '
+      'task, plausibly because both depend on knowing that the current stretch is about to end. But the gain is '
+      'small, and both models share a weakness: medium bursts of 3 to 6 words, which are easily confused with a '
+      'single inserted phrase or a whole clause. The orange bars weight the duration loss by inverse bin frequency: '
+      '3-to-6 word recall rises from .30 to .47, but short insertions drop from .69 to .52, so overall accuracy '
+      'falls by about two points while switch F1 is unchanged. The loss moves errors between bins rather than '
+      'adding information, so we keep the unweighted model.')
+
+# 8 ---- inter vs intra
+s = new('Switch types', 'Intra-sentential switches are much harder')
+cd = CategoryChartData()
+cd.categories = ['Switch recall', 'F1', 'Duration acc.']
+for g in ('inter-sentential', 'intra-sentential'):
+    v = types[g]
+    cd.add_series(g.capitalize(), [v['switch_recall'], v['f1'], v['duration_accuracy']])
+gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.5), Inches(1.6), Inches(7.4), Inches(4.9), cd)
+ch = gf.chart; style_chart(ch, legend=True, maxv=1.0, fmt='.00', label_size=12)
+ch.plots[0].gap_width = 70; color_series(ch, [BLUE, ORANGE])
+text(s, 0.6, 6.5, 7.3, 0.4, 'XLM-R, mean of 15 pairs; type = does xₜ₊₁ start a new sentence', size=11, color=GREY)
+mac = final['switch_types']['boundary']['macro']
+stat(s, 8.4, 1.75, 4.3, f3(mac['switch_recall']), 'macro-average switch recall\n(inter .841, intra .592)')
+text(s, 8.4, 3.75, 4.3, 3.0, [[('At a sentence boundary ', {'bold': True, 'color': NAVY}),
+     ('a switch is the norm (82.5% of positions); the model learns to see a sentence end coming.', {})],
+     [('Inside a sentence ', {'bold': True, 'color': NAVY}),
+     ('a switch is rare (8.9%) and depends on which word comes next.', {})],
+     [('SwitchLingua cs_type agrees: ', {'bold': True, 'color': NAVY}),
+     ('intrasentential rows have the lowest recall (.555).', {})]], size=14, color=GREY, spacing=8)
+notes(s, 'Speaker 3 (checklist: inter vs intra). Every test position is either at a sentence boundary or inside a '
+      'sentence. The model anticipates 84 percent of switches at a boundary but only 59 percent inside a sentence, '
+      'and duration is also worse there. Macro-average recall is .717. Binary accuracy looks the other way only '
+      'because inside sentences almost every position is an easy non-switch, so we use recall per type. '
+      'If asked: in Update 2 we guessed the gap across pairs was mostly in inter-sentential switches. Measured '
+      'directly, it is the opposite: inter-sentential F1 is .85 to .95 in every pair except Filipino and Cantonese, '
+      'while intra-sentential F1 ranges from .46 to .75, covers 81 percent of switches and tracks the overall pair '
+      'F1 (correlation .94).')
+
+# 9 ---- qualitative
+s = new('Qualitative analysis', 'Hits vs. false alarms: most errors are near-misses')
+fk = err['false_alarm_kinds']; mk = err['miss_kinds']
+N_TEST = 1242206                       # test positions (counted from preds_test.csv.gz)
+sw = err['hits'] + err['misses']; non_sw = N_TEST - sw
+cards = [('Hits', f'{err["hits"]/sw*100:.0f}%', BLUE, f'of real switches anticipated ({err["hits"]:,})',
+          ['Mean P(switch) .72', '24% at sentence boundaries', 'Korean / Japanese precision .87 / .82']),
+         ('False alarms', f'{err["false_alarms"]/non_sw*100:.1f}%', ORANGE,
+          f'of non-switch positions flagged ({err["false_alarms"]:,})',
+          [f'{fk["early"]["share"]*100:.0f}% fire 1–2 words before a real switch',
+           f'{fk["late"]["share"]*100:.0f}% right after a switch', f'{fk["boundary"]["share"]*100:.0f}% at a boundary with no switch',
+           'Mean P(switch) .54']),
+         ('Misses', f'{err["misses"]/sw*100:.0f}%', GREY, f'of real switches missed ({err["misses"]:,})',
+          ['91% inside sentences', f'{mk["intra/1-2"]["share"]*100:.0f}% are 1–2 word insertions',
+           'Mean P(switch) .14 (vs .04 at no switch)'])]
+text(s, 0.7, 1.38, 11.9, 0.3, f'{N_TEST/1e6:.2f}M test positions; {sw/N_TEST*100:.1f}% are switches and the model flags '
+     f'{(err["hits"]+err["false_alarms"])/N_TEST*100:.1f}% (precision .593, recall .674).', size=13, color=GREY,
+     name='Context line')
+for i, (ttl, num, col, sub, lines) in enumerate(cards):
+    cx = 0.7 + i * 4.05
+    box(s, cx, 1.75, 3.8, 4.1, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05, name='Outcome card')
+    text(s, cx + 0.3, 1.95, 3.2, 0.4, ttl, size=18, bold=True)
+    text(s, cx + 0.3, 2.35, 3.2, 0.8, num, size=44, bold=True, color=col, font=HEAD)
+    text(s, cx + 0.3, 3.2, 3.2, 0.3, sub, size=12, color=col, bold=True)
+    text(s, cx + 0.3, 3.75, 3.2, 2.0, lines, size=14, color=GREY, spacing=6)
+text(s, 0.7, 6.05, 11.9, 0.8, [[('Takeaway: ', {'bold': True, 'color': NAVY}),
+     ('the model senses that a language stretch is ending but often cannot time it to the word; single inserted words '
+      'give almost no warning in the prefix.', {})]], size=15, color=GREY)
+notes(s, 'Speaker 3 (checklist: qualitative analysis). Across 1.24 million test positions, about 11 percent are '
+      'switches. The model anticipates 67 percent of real switches and misses 33 percent; false alarms cover only 5.6 '
+      'percent of the positions where no switch follows, so it flags about 12 percent of positions overall. '
+      'Hits concentrate where the prefix has a structural cue, such as a '
+      'Korean or Japanese sentence-final ending. False alarms are mostly near-misses: 40 percent fire one or two '
+      'words before a real switch, 13 percent right after one; only 3 percent are at a sentence boundary with no '
+      'switch, and they are less confident than hits. Misses are dominated by short insertions inside a sentence, '
+      'like a single English noun in a Chinese sentence. Hand over to Speaker 4.')
+
+# 10 ---- demo
+s = new('Project demo', 'Word by word: switch probability and anticipated span')
+rows = [('t', 'xₜ', 'P(switch next)', 'Anticipated span', 'Actual next'),
+        ('6', 'mi', '.01', '', 'stay'), ('7', 'hermana', '.37  SWITCH', '1–2 words (.42 / .30 / .28)', 'switch, 3–6'),
+        ('8', 'and', '.01', '', 'stay'), ('11', 'new', '.02', '', 'stay'),
+        ('12', 'shoes', '.22', '', 'switch, 3–6 (missed)'), ('13', 'para', '.06', '', 'stay')]
+tbl = s.shapes.add_table(len(rows), 5, Inches(0.7), Inches(1.8), Inches(8.0), Inches(3.6)).table
+widths = [0.6, 1.4, 1.9, 2.4, 1.7]
+for j, wv in enumerate(widths): tbl.columns[j].width = Inches(wv)
+for i, row in enumerate(rows):
+    for j, v in enumerate(row):
+        cell = tbl.cell(i, j); cell.text = v
+        p = cell.text_frame.paragraphs[0]; p.font.size = Pt(14); p.font.name = BODY
+        p.font.bold = i == 0 or (i == 2 and j == 2); p.font.color.rgb = WHITE if i == 0 else NAVY
+        cell.fill.solid(); cell.fill.fore_color.rgb = NAVY if i == 0 else (ICE if i == 2 else (PAPER if i % 2 else WHITE))
+text(s, 0.7, 5.6, 8.0, 0.8, [[('Input: ', {'bold': True, 'color': NAVY}),
+     ('"Ayer fui al mall con mi hermana and we bought new shoes para la fiesta." (Spanish–English, our own sentence)', {})]],
+     size=13, color=GREY)
+box(s, 9.1, 1.8, 3.6, 4.6, fill=NAVY, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05, name='Command card')
+text(s, 9.4, 2.0, 3.0, 0.4, 'Live', size=18, bold=True, color=WHITE)
+text(s, 9.4, 2.5, 3.2, 2.2, 'python streaming_demo.py\n  --run runs/xlmr_l1-0.5_final\n  --pair "Spanish–English"\n  --labels --verify\n  --text "…"',
+     size=11, color=ICE, font='Courier New')
+text(s, 9.4, 4.75, 3.0, 1.5, ['Model sees only x₁ … xₜ at each step.', '--verify: equals one causal pass '
+     '(max diff 4.5 × 10⁻⁷).'], size=13, color=ICE, spacing=4)
+notes(s, 'Speaker 4 (checklist: project demo). Run the command live if time allows; otherwise walk through the table. '
+      'After "hermana" the model has seen only Spanish, yet it raises the switch probability to .37 and fires: the '
+      'next word is indeed English. It guesses a short span, but the English stretch is 5 words, so the length is '
+      'wrong. After "shoes" it gives .22, below the threshold, and misses the return to Spanish. The verify flag '
+      'recomputes everything in one causal pass and confirms the word-by-word outputs are identical.')
+
+# 11 ---- leakage
+s = new('Verification', 'No future leakage, end to end')
+stat(s, 0.7, 1.75, 3.8, '0', 'predictions changed by future text\nwith the input up to xₜ unchanged\n(46,776 positions, 15 pairs)', vsize=54)
+stat(s, 4.75, 1.75, 3.8, '96–100%', 'changed for a bidirectional encoder\n(negative control)', color=ORANGE, vsize=40)
+stat(s, 8.8, 1.75, 3.8, '5 / 381,917', 'switch decisions that change when\nzh, yue, ja, vi are segmented from the\nprefix alone; F1 and σ unchanged', color=GREY, vsize=36)
+text(s, 0.7, 4.1, 11.9, 2.4, [[('How: ', {'bold': True, 'color': NAVY}),
+     ('for every position, replace everything after xₜ (another utterance\'s tail, or a sentence end right after xₜ) '
+      'and rerun the whole pipeline from raw text.', {})],
+     [('Second check: ', {'bold': True, 'color': NAVY}),
+      ('randomize every token after xₜ at the same length; hₜ must not move. It is exactly 0 on the real encoders.', {})]],
+     size=15, color=GREY, spacing=10)
+notes(s, 'Speaker 4. A prediction task is only meaningful if the model never sees the future. We replaced everything '
+      'after the current word and reran the entire pipeline from raw text. The prediction never changed unless the '
+      'input tokens themselves changed, while a bidirectional encoder changes almost every prediction. The only '
+      'leakage path is the whole-utterance segmenters for Chinese, Cantonese, Japanese and Vietnamese. We measured it '
+      'directly: segmenting every test position from the prefix alone changes 5 of 381,917 switch decisions and '
+      'leaves F1 and sigma unchanged. A second check randomizes every token after the current word at the same length; '
+      'the hidden state at the current word does not move at all.')
+
+# 12 ---- conclusion
+s = new('Conclusion', 'What we learned')
+pts = [('.426 → .627', 'A causal multilingual encoder beats word-level baselines on all 15 pairs, without leakage.'),
+       ('σ .085', 'XLM-R is the most universal predictor tested; the spread that remains follows typology.'),
+       ('+.008', 'Multitask learning helps duration consistently, but 3–6 word bursts stay hard.'),
+       ('.59 vs .84', 'Intra-sentential switches, above all single-word insertions, are the open problem.')]
+for i, (big, line) in enumerate(pts):
+    y = 1.75 + i * 1.12
+    text(s, 0.7, y, 3.0, 0.9, big, size=30, bold=True, color=BLUE, font=HEAD, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 3.9, y, 8.7, 0.9, line, size=17, color=NAVY, anchor=MSO_ANCHOR.MIDDLE)
+text(s, 0.7, 6.3, 11.9, 0.6, [[('Next: ', {'bold': True, 'color': NAVY}),
+     ('a natively causal decoder, speaker and dialogue context, gold labels and natural (non-synthetic) data.', {})]],
+     size=14, color=GREY)
+notes(s, 'Speaker 4. Four takeaways, one per line. Then the next steps.')
+
+# 13 ---- deliverables / questions
+s = new(bg=NAVY)
+text(s, 0.8, 1.2, 11.5, 1.0, 'Questions?', size=48, bold=True, color=WHITE, font=HEAD)
+dl = [('Research paper', 'Final report, ACM format, 8 pages'),
+      ('GitHub repository', 'github.com/StarfishJ/CS6140ML_Project — code, logs, tests, README'),
+      ('Performance JSONs', 'runs/*/results.json, results/final_analysis.json, leakage_audit.json')]
+for i, (a, b_) in enumerate(dl):
+    y = 2.7 + i * 1.05
+    badge(s, 0.8, y + 0.05, '✓', fill=BLUE)
+    text(s, 1.55, y, 10.5, 0.4, a, size=18, bold=True, color=WHITE)
+    text(s, 1.55, y + 0.42, 10.5, 0.5, b_, size=14, color=ICE)
+text(s, 0.8, 6.3, 11.5, 0.4, 'Huanhuan Yan · Jiaming Li · Yuchen Huang · Zaixun Li', size=16, color=LIGHT)
+notes(s, 'Speaker 4 (checklist: deliverables confirmation). Paper, repository and performance JSONs are submitted. '
+      'Likely questions: Why not a decoder? Not done; compute moved to a free T4. Are labels reliable? Automatic, '
+      'spot checks 98-99% on Latin-script pairs. Why exclude punctuation? So the switch is anticipated before the '
+      'sentence-final mark is typed. Why is mBERT/XLM-R gap small? Same architecture and data; XLM-R has more '
+      'pre-training data, including romanized Hindi.')
+
+prs.save(OUT)
+print('wrote', OUT, len(prs.slides), 'slides')

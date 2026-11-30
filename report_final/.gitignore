@@ -1,0 +1,8 @@
+# LaTeX build files (rebuild with: latexmk -pdf report.tex)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.blg
+*.synctex.gz

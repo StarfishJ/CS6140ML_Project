@@ -18,7 +18,7 @@ experiments (Update 2), and the final runs, evaluation, streaming demo and leaka
 | `run_loader_baselines.py` | Switch baselines (always stay / always switch / current LID / naive current word), a punctuation-aware reference, and duration baselines (majority bin, current-LID bin, current-word bin) |
 | `cs_model.py` | **Update 2.** Utterance records with the same labels as the loader; word-by-word encoding (no subword spans two words); causal dual-head model (`DualHeadCS`); multitask loss with `ignore_index=-1` (`MultitaskLoss`); causal check (`check_causal`). **Final:** decoder-only backbones pre-trained left to right (XGLM etc., loaded unchanged, always in fp32); a second causal check with the future tokens randomized (`check_future`); duration class weights in `MultitaskLoss` |
 | `train_cs.py` | **Update 2.** Training and evaluation: causal check before training, validation every N steps, best checkpoint by mean validation F1, per-pair thresholds tuned on validation, test metrics per pair |
-| `test_phase2.py` | **Update 2, extended for the Final.** 16 unit tests on a tiny random BERT (CPU, seconds): causal mask in both modes plus a bidirectional negative control, `ignore_index`, batch without switches, gradient flow from both heads, step-0 loss, label placement; Final additions: switch-type scoring, duration statistics never invent zeros, prefix-only segmentation ignores the future, word input units, fast threshold search equals brute force, duration class weights, a tiny XGLM decoder passes both causal checks, the future-randomization check catches a bidirectional model |
+| `test_phase2.py` | **Update 2, extended for the Final.** 17 unit tests on a tiny random BERT (CPU, seconds): causal mask in both modes plus a bidirectional negative control, `ignore_index`, batch without switches, gradient flow from both heads, step-0 loss, label placement; Final additions: switch-type scoring, duration statistics never invent zeros, prefix-only segmentation ignores the future, word input units, fast threshold search equals brute force, duration class weights, a tiny XGLM decoder passes both causal checks, the future-randomization check catches a bidirectional model, gradient checkpointing gives the same gradients |
 | `plot_phase2.py` | **Update 2.** Per-pair F1 bar chart and convergence curves from `runs/` |
 | `streaming_demo.py` | **Final.** Streaming simulation: after each word the model (fed only x₁…xₜ) prints the Next-Token Switch Probability and the Anticipated Duration. Word boundaries (`--input`): `words` = given by the input (`\|` or spaces; default), `stream` = segment only the text seen so far, character by character, `full` = whole text as in training. `--verify` checks against one causal pass, `--labels` shows what actually followed |
 | `audit_leakage.py` | **Final.** End-to-end leakage audit from raw text to prediction: changes everything after xₜ (another utterance's tail, or a sentence end right after xₜ) and reports per pair how often the input tokens up to xₜ change and how often the prediction at xₜ changes, for training-style (whole text) and streaming segmentation. `--bidirectional` is the negative control |
@@ -72,7 +72,7 @@ python run_loader_baselines.py --workers 6 --out results/loader_baseline_results
 ### Update 2: model
 
 ```bash
-python test_phase2.py                                   # 16 tests, CPU, a few seconds
+python test_phase2.py                                   # 17 tests, CPU, a few seconds
 
 # smoke run: checks data, causal mask and the step-0 losses (ln 2, ln 3)
 python train_cs.py --backbone xlm-roberta-base --out runs/smoke \
@@ -151,7 +151,7 @@ linear decay, batch 16 utterances, bf16 on GPU (the Final runs used fp32 on a T4
 **Final: a natively causal decoder.** A decoder-only backbone pre-trained left to right (`facebook/xglm-564M`,
 trained on the same CC100 family of data as XLM-R) is loaded unchanged: it is causal by construction and passes
 both causal checks. Every backbone is loaded in fp32 (XGLM's checkpoint is stored in fp16); on a T4 the XGLM run
-uses fp16 mixed precision with loss scaling (`--fp16`).
+uses fp16 mixed precision with loss scaling (`--fp16`) and gradient checkpointing (`--grad-checkpointing`).
 
 ## Results
 
@@ -169,6 +169,7 @@ Joint = share of true switches anticipated *and* given the right length bin.
 | XLM-R, duration head only (`xlmr_dur_only`) | – | – | 0.583 [0.580, 0.586] | 0.530 | – |
 | mBERT, λ₂ = 0.5, seed 42 (`mbert_l1-0.5_final`) | 0.615 [0.612, 0.618] | 0.087 [0.085, 0.090] | 0.586 [0.583, 0.590] | 0.535 | 0.377 |
 | mBERT, λ₂ = 0.5, seed 43 (`mbert_l1-0.5_final_s43`) | 0.615 [0.612, 0.618] | 0.088 [0.086, 0.091] | 0.587 [0.584, 0.590] | 0.534 | 0.379 |
+| XLM-R, λ₂ = 0.5, class-weighted duration loss (`xlmr_l1-0.5_durw`) | 0.628 [0.625, 0.630] | 0.085 [0.083, 0.087] | 0.572 [0.569, 0.576] | 0.549 | 0.380 |
 | **XLM-R, λ₂ = 0.5 (`xlmr_l1-0.5_final`, main model)** | **0.627** [0.625, 0.630] | **0.085** [0.083, 0.088] | **0.591** [0.588, 0.595] | **0.540** | **0.387** |
 
 * **Reproducible.** On a different GPU and precision, XLM-R is within 0.001 F1 of its Update 2 run (every pair
@@ -179,6 +180,10 @@ Joint = share of true switches anticipated *and* given the right length bin.
 * **Multitask learning helps duration**, slightly: +0.008 accuracy over the duration-only model (paired CI
   0.006–0.010), better on all 15 pairs. Both under-predict 3–6-word spans (recall 0.30; predicted for 14% of
   switches, true share 24%).
+* **Class-weighted duration loss** (`--dur-class-weight balanced`): 3–6-word recall rises from 0.30 to 0.47
+  (predicted for 28% of switches) and 7+ from 0.62 to 0.66, but 1–2 falls from 0.69 to 0.52, so accuracy drops by
+  0.019 (paired CI 0.017–0.022) while balanced accuracy rises by 0.010; switch F1 is unchanged (paired CI −0.001 to
+  0.001). The loss moves errors between bins rather than adding information; the main model stays unweighted.
 * **Switch types** (main model, recall of actual switches): inter-sentential 0.84, intra-sentential 0.59
   (macro 0.72). By SwitchLingua's `cs_type`: intersentential 0.74, extra-sentential / tag 0.71, intrasentential
   0.56.
@@ -255,6 +260,8 @@ What `train_cs.py` adds for the Final:
   under-predicted 3–6 word bin counts as much as the 1–2 bin (weights saved to `dur_class_weight.json`).
 * `--fp16`: fp16 mixed precision with loss scaling, for GPUs without bf16; any `--backbone` that is a decoder-only
   model (XGLM, GPT-2, BLOOM, Qwen2, Llama, …) is used as a natively causal backbone.
+* `--grad-checkpointing` recomputes backbone activations in the backward pass: same gradients (tested), much less
+  memory, ~20% slower; the XGLM run needs it on a 16 GB T4.
 
 #### Final runs
 
@@ -268,10 +275,11 @@ python train_cs.py --backbone xlm-roberta-base             --lam-sw 0 --lam-dur 
 python train_cs.py --backbone bert-base-multilingual-cased --lam-dur 0.5            $F --out runs/mbert_l1-0.5_final
 python train_cs.py --backbone bert-base-multilingual-cased --lam-dur 0.5 --seed 43  $F --out runs/mbert_l1-0.5_final_s43
 
-# running on Kaggle, results to be added: duration class weights, and the natively causal decoder (about 4.5 h)
 python train_cs.py --backbone xlm-roberta-base --lam-dur 0.5 --dur-class-weight balanced --dur-best $F --out runs/xlmr_l1-0.5_durw
-python train_cs.py --backbone facebook/xglm-564M --lam-dur 0.5 --train-rows 100000 --eval-every 2000 --save-preds --fp16 \
-    --out runs/xglm_l1-0.5_final
+
+# natively causal decoder (running on Kaggle, results to be added; about 5 h on a T4)
+python train_cs.py --backbone facebook/xglm-564M --lam-dur 0.5 --train-rows 100000 --eval-every 2000 --save-preds \
+    --fp16 --grad-checkpointing --out runs/xglm_l1-0.5_final
 ```
 
 Each run first passes the causal check (`"event": "causal_check"`, `"passed": true` in `log.jsonl`); validation F1
@@ -283,9 +291,11 @@ are not committed; the demo and `--eval-only` need `runs/xlmr_l1-0.5_final/best.
 ```bash
 python final_analysis.py \
     --runs runs/xlmr_l1-0.5_final runs/mbert_l1-0.5_final runs/mbert_l1-0.5_final_s43 runs/xlmr_dur_only \
-    --labels XLM-R mBERT mBERT-s43 dur-only \
+           runs/xlmr_l1-0.5_durw \
+    --labels XLM-R mBERT mBERT-s43 dur-only durw \
     --compare XLM-R:mBERT:f1 XLM-R:mBERT:sd XLM-R:mBERT:dur_acc XLM-R:mBERT-s43:f1 XLM-R:mBERT-s43:sd \
-              mBERT:mBERT-s43:f1 mBERT:mBERT-s43:sd XLM-R:dur-only:dur_acc \
+              mBERT:mBERT-s43:f1 mBERT:mBERT-s43:sd XLM-R:dur-only:dur_acc XLM-R:durw:f1 XLM-R:durw:sd \
+              XLM-R:durw:dur_acc \
     --out results/final_analysis.json
 python analyze_errors.py --run runs/xlmr_l1-0.5_final --examples 5 --examples-out data/examples_xlmr.txt
 python streaming_demo.py --run runs/xlmr_l1-0.5_final --pair "Spanish–English" --labels --verify \
