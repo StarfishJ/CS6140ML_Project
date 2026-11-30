@@ -1,11 +1,11 @@
 # Predictive Multitask Learning for Streaming Code-Switching
 
-CS6140 Machine Learning · Project Update 2 · Huanhuan Yan, Jiaming Li, Yuchen Huang, Zaixun Li
+CS6140 Machine Learning · Final ·  Huanhuan Yan, Jiaming Li, Yuchen Huang, Zaixun Li
 
 At word *t*, using only the prefix x₁…xₜ, predict (1) whether the next word xₜ₊₁ is in a different language (`y_sw`)
 and (2) how long the new-language span will be (`y_dur`: 0 = 1–2 words, 1 = 3–6, 2 = 7+, −1 = no switch).
 This repository holds the data pipeline and baselines (Update 1) and the causal dual-head transformer with its
-experiments (Update 2), for all 15 language pairs of
+experiments (Update 2), and the final runs, evaluation, streaming demo and leakage audit (Final), for all 15 language pairs of
 [SwitchLingua_text](https://huggingface.co/datasets/Shelton1013/SwitchLingua_text).
 
 ## Files
@@ -18,15 +18,18 @@ experiments (Update 2), for all 15 language pairs of
 | `run_loader_baselines.py` | Switch baselines (always stay / always switch / current LID / naive current word), a punctuation-aware reference, and duration baselines (majority bin, current-LID bin, current-word bin) |
 | `cs_model.py` | **Update 2.** Utterance records with the same labels as the loader; word-by-word encoding (no subword spans two words); causal dual-head model (`DualHeadCS`); multitask loss with `ignore_index=-1` (`MultitaskLoss`); causal check (`check_causal`) |
 | `train_cs.py` | **Update 2.** Training and evaluation: causal check before training, validation every N steps, best checkpoint by mean validation F1, per-pair thresholds tuned on validation, test metrics per pair |
-| `test_phase2.py` | **Update 2.** Seven unit tests on a tiny random BERT (CPU, seconds): causal mask in both modes plus a bidirectional negative control, `ignore_index`, batch without switches, gradient flow from both heads, step-0 loss, label placement |
+| `test_phase2.py` | **Update 2, extended for the Final.** 13 unit tests on a tiny random BERT (CPU, seconds): causal mask in both modes plus a bidirectional negative control, `ignore_index`, batch without switches, gradient flow from both heads, step-0 loss, label placement; Final additions: switch-type scoring, duration statistics never invent zeros, prefix-only segmentation ignores the future, word input units, fast threshold search equals brute force |
 | `plot_phase2.py` | **Update 2.** Per-pair F1 bar chart and convergence curves from `runs/` |
 | `streaming_demo.py` | **Final.** Streaming simulation: after each word the model (fed only x₁…xₜ) prints the Next-Token Switch Probability and the Anticipated Duration. Word boundaries (`--input`): `words` = given by the input (`\|` or spaces; default), `stream` = segment only the text seen so far, character by character, `full` = whole text as in training. `--verify` checks against one causal pass, `--labels` shows what actually followed |
 | `audit_leakage.py` | **Final.** End-to-end leakage audit from raw text to prediction: changes everything after xₜ (another utterance's tail, or a sentence end right after xₜ) and reports per pair how often the input tokens up to xₜ change and how often the prediction at xₜ changes, for training-style (whole text) and streaming segmentation. `--bidirectional` is the negative control |
 | `analyze_errors.py` | **Final.** Qualitative analysis from `preds_test.csv.gz`: hits, false alarms (at a sentence boundary / switch one or two words later / just after a switch / other) and misses (inter- vs intra-sentential, span length), with examples |
+| `final_analysis.py` | **Final.** From `preds_test.csv.gz` of several runs: bootstrap 95% intervals over source rows (resampled within each pair) for mean F1, σ (SD of F1 across pairs) and duration accuracy; paired differences between runs; duration recall per length bin and the bin confusion → `results/final_analysis.json` |
 | `split_manifest.json` | The split used for all results (one code per CSV row; no dataset text) |
 | `results/loader_stats.json` | Positions, switch rate and duration bins per pair and split |
 | `results/loader_baseline_results.json` | Baseline scores per pair |
-| `runs/<experiment>/` | **Update 2.** One folder per training run: `args.json` (all settings), `log.jsonl` (train losses every 50 steps, validation every 2,000 steps, test), `results.json` (per-pair test metrics), `results.md` (table) |
+| `runs/<experiment>/` | **Update 2.** One folder per training run: `args.json` (all settings), `log.jsonl` (train losses every 50 steps, validation every 2,000 steps, test), `results.json` (per-pair test metrics), `results.md` (table); Final runs also `preds_test.csv.gz` (ids and model outputs, no dataset text) and, for the main run, `error_analysis.json` |
+| `results/final_analysis.json` | **Final.** Bootstrap intervals and paired comparisons for the four Final runs |
+| `results/leakage_audit.json` | **Final.** End-to-end leakage audit (see below) |
 
 ## Setup
 
@@ -67,7 +70,7 @@ python run_loader_baselines.py --workers 6 --out results/loader_baseline_results
 ### Update 2: model
 
 ```bash
-python test_phase2.py                                   # 7 tests, CPU, a few seconds
+python test_phase2.py                                   # 13 tests, CPU, a few seconds
 
 # smoke run: checks data, causal mask and the step-0 losses (ln 2, ln 3)
 python train_cs.py --backbone xlm-roberta-base --out runs/smoke \
@@ -137,12 +140,40 @@ switch (2 classes) and duration (3 classes). The loss is `L = λ₁·L_sw + λ�
 `ignore_index=-1`: non-final subwords, BOS and padding are ignored by both heads, and the duration head is also
 ignored wherever no switch follows, so it learns only at true switches (7–26% of words). A batch without switches
 gives `L_dur = 0` instead of NaN. Training: AdamW, learning rate 2e-5 (encoder) and 1e-4 (heads), 6% warm-up,
-linear decay, batch 16 utterances, bf16 on GPU.
+linear decay, batch 16 utterances, bf16 on GPU (the Final runs used fp32 on a T4, `--no-bf16`).
 
 ## Results
 
 Test split, mean of 15 pairs, thresholds tuned per pair on validation. Duration is scored at true switches
 (bal. = mean recall of the three bins). Details per pair in `runs/*/results.md`.
+
+### Final: results (Kaggle T4, fp32)
+
+95% bootstrap intervals over source rows (`results/final_analysis.json`). σ = SD of F1 across the 15 pairs.
+Joint = share of true switches anticipated *and* given the right length bin.
+
+| Run | Switch F1 | σ | Duration acc. | Duration bal. | Joint |
+|---|---:|---:|---:|---:|---:|
+| Naive baseline (current word) | 0.426 | 0.102 | 0.511 | 0.454 | – |
+| XLM-R, duration head only (`xlmr_dur_only`) | – | – | 0.583 [0.580, 0.586] | 0.530 | – |
+| mBERT, λ₂ = 0.5, seed 42 (`mbert_l1-0.5_final`) | 0.615 [0.612, 0.618] | 0.087 [0.085, 0.090] | 0.586 [0.583, 0.590] | 0.535 | 0.377 |
+| mBERT, λ₂ = 0.5, seed 43 (`mbert_l1-0.5_final_s43`) | 0.615 [0.612, 0.618] | 0.088 [0.086, 0.091] | 0.587 [0.584, 0.590] | 0.534 | 0.379 |
+| **XLM-R, λ₂ = 0.5 (`xlmr_l1-0.5_final`, main model)** | **0.627** [0.625, 0.630] | **0.085** [0.083, 0.088] | **0.591** [0.588, 0.595] | **0.540** | **0.387** |
+
+* **Reproducible.** XLM-R and mBERT seed 42 are within 0.001 of their Update 2 runs (GPU and precision changed);
+  every XLM-R pair is within 0.004. The two mBERT seeds differ by 0.0001 F1 (paired CI −0.001 to 0.001).
+* **XLM-R vs mBERT.** XLM-R is ahead by 0.013 F1 (paired CI 0.011–0.014) against both seeds, on all 15 pairs;
+  σ is 0.002–0.003 lower (CI excludes 0). The two encoders rank the pairs almost identically (Spearman ρ = 0.98),
+  so the remaining spread comes from the pairs: Korean and Japanese ≈ 0.8, Cantonese and Malay ≈ 0.53.
+* **Multitask learning helps duration**, slightly: +0.008 accuracy over the duration-only model (paired CI
+  0.006–0.010), better on all 15 pairs. Both under-predict 3–6-word spans (recall 0.30; predicted for 14% of
+  switches, true share 24%).
+* **Switch types** (main model, recall of actual switches): inter-sentential 0.84, intra-sentential 0.59
+  (macro 0.72). By SwitchLingua's `cs_type`: intersentential 0.74, extra-sentential / tag 0.71, intrasentential
+  0.56.
+* **Errors** (1.24M test positions, 10.8% switches; the model flags 12.2%): 90,192 hits (recall 0.674),
+  61,978 false alarms (5.6% of non-switch positions; precision 0.593), 43,702 misses. 40% of false alarms fire
+  one or two words before a real switch; 91% of misses are intra-sentential, half of them 1–2-word insertions.
 
 ### Update 2: models (full training split)
 
@@ -169,7 +200,7 @@ Lowering the duration weight raises switch F1 while duration accuracy stays with
 weighting settles at a duration-to-switch weight ratio of about 0.26. The two seeds of a setting differ by at most
 0.001.
 
-### Final: experiments to run
+### Final: what was added and how it was run
 
 What `train_cs.py` adds for the Final:
 
@@ -191,63 +222,32 @@ What `train_cs.py` adds for the Final:
   `best.pt` (and `best_dur.pt` if present) without training; `--device auto|cuda|mps|cpu`.
 * Record caches are versioned (`*_v2.pkl`) and are rebuilt once.
 
-#### Running the Final experiments (GPU, about 30 min each)
+#### Final runs
 
-Same environment, data (`data/SwitchLingua_text/`) and Hugging Face models as Update 2.
-
-**0. Before starting:** check whether `runs/mbert_l1-0.5_full/best.pt` (the Update 2 mBERT checkpoint) still
-exists; if it does, step 3 needs no training.
-
-**1. Runs, in order of priority**
+Run on Kaggle (one T4 per run, fp32 because the T4 has no native bf16; about 3 h per run). The settings are
+those of Update 2:
 
 ```bash
-F="--train-rows 100000 --eval-every 2000 --save-preds"
-
-# 1. duration head alone (does multitask learning help duration?)
-python train_cs.py --backbone xlm-roberta-base --lam-sw 0 --lam-dur 1 $F --out runs/xlmr_dur_only
-
-# 2. main XLM-R model; --dur-best also keeps the checkpoint selected by duration accuracy, to compare with 1
-python train_cs.py --backbone xlm-roberta-base --lam-dur 0.5 --dur-best $F --out runs/xlmr_l1-0.5_final
-
-# 3. mBERT, seed 42
-#    if the Update 2 best.pt still exists: re-test it only (the Update 2 folder is left unchanged)
-mkdir -p runs/mbert_l1-0.5_final
-cp runs/mbert_l1-0.5_full/{args.json,results.json,log.jsonl} runs/mbert_l1-0.5_final/
-ln -s ../mbert_l1-0.5_full/best.pt runs/mbert_l1-0.5_final/best.pt
-python train_cs.py --out runs/mbert_l1-0.5_final --eval-only --save-preds
-#    otherwise train it:
-#    python train_cs.py --backbone bert-base-multilingual-cased --lam-dur 0.5 $F --out runs/mbert_l1-0.5_final
-
-# 4. mBERT, seed 43 (second seed, as for XLM-R)
-python train_cs.py --backbone bert-base-multilingual-cased --lam-dur 0.5 --seed 43 $F --out runs/mbert_l1-0.5_final_s43
+F="--train-rows 100000 --eval-every 2000 --save-preds --no-bf16"     # drop --no-bf16 on a GPU with bf16
+python train_cs.py --backbone xlm-roberta-base             --lam-dur 0.5 --dur-best $F --out runs/xlmr_l1-0.5_final
+python train_cs.py --backbone xlm-roberta-base             --lam-sw 0 --lam-dur 1   $F --out runs/xlmr_dur_only
+python train_cs.py --backbone bert-base-multilingual-cased --lam-dur 0.5            $F --out runs/mbert_l1-0.5_final
+python train_cs.py --backbone bert-base-multilingual-cased --lam-dur 0.5 --seed 43  $F --out runs/mbert_l1-0.5_final_s43
 ```
 
-Run 2 has to be trained (the duration-selected checkpoint is saved during training).
-
-**2. Check the first run (about 15 minutes in).** The record caches are rebuilt once (versioned file names), so
-the first run spends 10+ extra minutes loading data. Then in `runs/<name>/log.jsonl`:
-
-* `"event": "causal_check"` shows `"passed": true`;
-* `"event": "val", "step": 0`: `val_f1_mean` ≈ 0.19 (the always-switch level), `val_l_sw` ≈ 0.69, `val_l_dur` ≈ 1.10;
-* later `val` lines (every 2,000 steps): `val_f1_mean` rises.
-
-After run 2, `val_duration_accuracy` should exceed ≈ 0.42; staying there means the duration head only predicts
-the most frequent bin.
-
-**3. If something fails.** An error at the start: send the last lines of the output. An error in the final test
-evaluation: `best.pt` is already saved, so after the fix rerun with the same `--out` and `--eval-only
---save-preds`; no retraining.
-
-**4. What to send back**
-
-* Commit to the `final-update` branch, for every `runs/<name>/`: `args.json`, `log.jsonl`, `results*.json`,
-  `results*.md`, `preds_test.csv.gz` (about 12 MB, ids and numbers only, no dataset text).
-* Do not commit `best.pt` / `best_dur.pt` (git-ignored), `data/`, or any file with dataset text.
-* Share `runs/xlmr_l1-0.5_final/best.pt` (about 1 GB) separately (e.g. a cloud drive): the demo needs it.
+Each run first passes the causal check (`"event": "causal_check"`, `"passed": true` in `log.jsonl`); validation F1
+starts near 0.19 (the always-switch level) and rises. Checkpoints (`best.pt`, `best_dur.pt`, about 1 GB each)
+are not committed; the demo and `--eval-only` need `runs/xlmr_l1-0.5_final/best.pt`.
 
 #### Analysis after the runs
 
 ```bash
+python final_analysis.py \
+    --runs runs/xlmr_l1-0.5_final runs/mbert_l1-0.5_final runs/mbert_l1-0.5_final_s43 runs/xlmr_dur_only \
+    --labels XLM-R mBERT mBERT-s43 dur-only \
+    --compare XLM-R:mBERT:f1 XLM-R:mBERT:sd XLM-R:mBERT:dur_acc XLM-R:mBERT-s43:f1 XLM-R:mBERT-s43:sd \
+              mBERT:mBERT-s43:f1 mBERT:mBERT-s43:sd XLM-R:dur-only:dur_acc \
+    --out results/final_analysis.json
 python analyze_errors.py --run runs/xlmr_l1-0.5_final --examples 5 --examples-out data/examples_xlmr.txt
 python streaming_demo.py --run runs/xlmr_l1-0.5_final --pair "Spanish–English" --labels --verify \
     --text "Ayer fui al mall con mi hermana and we bought new shoes para la fiesta."
@@ -287,7 +287,9 @@ Inputs stop at xₜ and exclude the punctuation after it. In SwitchLingua a sent
 * Word language IDs are automatic and spot-checked, not hand-labelled gold.
 * Only exact duplicates are removed; near-duplicate utterances may still cross splits.
 * SwitchLingua is generated by GPT-4o; results may not carry over to natural conversation.
-* Most settings have one seed and the main ones two.
+* Most settings have one seed; the main ones (XLM-R λ₂ = 0.5 in Update 2, mBERT in the Final) have two, which
+  differ by at most 0.001 F1.
+* The encoders are pre-trained bidirectionally and only fine-tuned with a causal mask; a natively causal decoder was not tried.
 
 ## Tools and data
 
