@@ -3,7 +3,7 @@
 Covers: causal mask (both modes) against prefix-only runs, with a bidirectional model as a negative control;
 ignore_index=-1 (loss and gradients unaffected by ignored positions); a batch with no switch (no NaN);
 gradients from each head reaching the shared backbone; label and analysis-id placement in collate;
-scoring by switch type.
+scoring by switch type; duration class weights.
 """
 import torch
 from transformers import BertConfig
@@ -178,6 +178,23 @@ def test_fast_threshold_equals_brute_force():
         p = [rng.choice(GRID) if trial % 2 else round(rng.random(), 3) for _ in range(n)]
         brute = max(GRID, key=lambda t: f1_stats(y, [int(x >= t) for x in p])['f1'])
         assert best_threshold(y, p) == brute, (trial, y, p)
+
+
+
+def test_dur_class_weight():
+    """Weights of 1 change nothing; a weight scales only its own bin; ignored positions stay ignored."""
+    torch.manual_seed(0)
+    b = random_batch()
+    sw = torch.randn(*b['y_sw'].shape, 2)
+    dur = torch.randn(*b['y_dur'].shape, 3)
+    _, base = MultitaskLoss(1.0, 1.0)(sw, dur, b['y_sw'], b['y_dur'])
+    _, ones = MultitaskLoss(1.0, 1.0, dur_class_weight=[1, 1, 1])(sw, dur, b['y_sw'], b['y_dur'])
+    assert torch.allclose(base['dur'], ones['dur']) and torch.allclose(base['sw'], ones['sw'])
+    only1 = torch.where(b['y_dur'] == 1, b['y_dur'], torch.full_like(b['y_dur'], -1))
+    assert (only1 == 1).any()
+    _, a = MultitaskLoss(1.0, 1.0)(sw, dur, b['y_sw'], only1)
+    _, w = MultitaskLoss(1.0, 1.0, dur_class_weight=[5, 2, 7])(sw, dur, b['y_sw'], only1)
+    assert torch.allclose(w['dur'], 2 * a['dur']) and torch.allclose(w['sw'], a['sw'])
 
 
 if __name__ == '__main__':

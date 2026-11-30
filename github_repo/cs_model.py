@@ -212,13 +212,17 @@ class MultitaskLoss(nn.Module):
     positions; a batch with no labelled duration position gives L_dur = 0 instead of NaN (0/0).
 
     weighting='uncertainty' learns the two weights (Kendall et al., 2018): L = sum_k exp(-s_k) L_k + s_k.
-    sw_pos_weight > 1 up-weights the switch class (switches are 7-26% of positions)."""
+    sw_pos_weight > 1 up-weights the switch class (switches are 7-26% of positions).
+    dur_class_weight (3 floats) weights the duration bins; with balanced weights n / (3 n_c) from the training
+    switches, the loss is still a mean over labelled positions in expectation, but each bin counts equally."""
 
-    def __init__(self, lam_sw=1.0, lam_dur=1.0, weighting='fixed', sw_pos_weight=1.0):
+    def __init__(self, lam_sw=1.0, lam_dur=1.0, weighting='fixed', sw_pos_weight=1.0, dur_class_weight=None):
         super().__init__()
         self.lam = (float(lam_sw), float(lam_dur))
         self.weighting = weighting
         self.register_buffer('sw_class_weight', torch.tensor([1.0, float(sw_pos_weight)]))
+        self.register_buffer('dur_class_weight',
+                             None if dur_class_weight is None else torch.tensor([float(w) for w in dur_class_weight]))
         if weighting == 'uncertainty':
             self.log_var = nn.Parameter(torch.zeros(2))
 
@@ -232,7 +236,7 @@ class MultitaskLoss(nn.Module):
 
     def forward(self, sw_logits, dur_logits, y_sw, y_dur):
         l_sw, n_sw = self.masked_ce(sw_logits, y_sw, self.sw_class_weight)
-        l_dur, n_dur = self.masked_ce(dur_logits, y_dur)
+        l_dur, n_dur = self.masked_ce(dur_logits, y_dur, self.dur_class_weight)
         if self.weighting == 'uncertainty':
             s = self.log_var
             total = torch.exp(-s[0]) * l_sw + s[0]

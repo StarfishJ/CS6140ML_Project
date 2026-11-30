@@ -273,6 +273,9 @@ def main():
     ap.add_argument('--lam-dur', type=float, default=1.0)
     ap.add_argument('--weighting', choices=['fixed', 'uncertainty'], default='fixed')
     ap.add_argument('--sw-pos-weight', type=float, default=1.0)
+    ap.add_argument('--dur-class-weight', choices=['none', 'balanced'], default='none',
+                    help='balanced: weight duration bin c by n / (3 n_c), counted at the training switches, so the '
+                         'rarer 3-6 and 7+ bins count as much as 1-2 (weights saved to dur_class_weight.json)')
     ap.add_argument('--causal-mode', choices=['decoder', 'manual'], default='decoder')
     ap.add_argument('--causal-tol', type=float, default=1e-3)
     ap.add_argument('--log-every', type=int, default=50)
@@ -295,7 +298,7 @@ def main():
     if args.eval_only:
         saved = json.loads((args.out / 'args.json').read_text())
         for k in ('backbone', 'causal_mode', 'max_len', 'seed', 'train_rows', 'lam_sw', 'lam_dur', 'weighting',
-                  'sw_pos_weight'):
+                  'sw_pos_weight', 'dur_class_weight'):
             if k in saved:
                 cur = getattr(args, k)
                 setattr(args, k, saved[k] if isinstance(cur, str) else type(cur)(saved[k]))
@@ -338,7 +341,22 @@ def main():
             print(f'WARNING: no labelled positions in {split} for {empty}')
 
     model = DualHeadCS(args.backbone, causal_mode=args.causal_mode).to(device)
-    loss_fn = MultitaskLoss(args.lam_sw, args.lam_dur, args.weighting, args.sw_pos_weight).to(device)
+    dur_w = None
+    if args.dur_class_weight == 'balanced':
+        wfile = args.out / 'dur_class_weight.json'
+        if args.eval_only:
+            dur_w = json.loads(wfile.read_text())['weights']
+        else:
+            counts = [0, 0, 0]
+            for d in data['train']:
+                for y in d['y_dur']:
+                    if y >= 0:
+                        counts[y] += 1
+            n = sum(counts)
+            dur_w = [round(n / (3 * c), 4) if c else 0.0 for c in counts]
+            wfile.write_text(json.dumps(dict(train_bin_counts=counts, weights=dur_w), indent=2))
+            write(dict(event='dur_class_weight', train_bin_counts=counts, weights=dur_w))
+    loss_fn = MultitaskLoss(args.lam_sw, args.lam_dur, args.weighting, args.sw_pos_weight, dur_w).to(device)
     pad_id = tok.pad_token_id
 
     if args.eval_only:
