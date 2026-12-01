@@ -438,8 +438,8 @@ the same constraint, not of the best possible causal model.
 
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{fig_universality.pdf}
-\caption{Anticipatory F1 on the test split for every pair; black marks show always switch. Models: $\lambda_2=0.5$,
-full training split. Pairs are sorted by XLM-R.}
+\caption{Test Anticipatory F1 per pair, final runs ($\lambda_2=0.5$); black marks: always switch. Sorted by XGLM;
+Update~2 values are in Table~\ref{tab:perpair}.}
 \label{fig:univ}
 \end{figure*}
 
@@ -475,7 +475,7 @@ SD of gain & -- & .080 & .090 & .098 & .098\\
 \end{tabular}
 \end{table*}
 
-\textbf{Universality.} Figure~\ref{fig:univ} and Table~\ref{tab:perpair} answer whether performance is consistent.
+\textbf{Universality.} Table~\ref{tab:perpair} (and Figure~\ref{fig:univ}, final runs) answers whether performance is consistent.
 It is more consistent than the baseline (SD .102 $\rightarrow$ .085 for XLM-R) but not universal: Korean (.819) and
 Japanese (.777) remain far ahead of Cantonese (.543) and Malay (.529). The raw SD understates the spread, because
 F1 rises with the switch rate: Hindi starts at .410 for always switch and French at .132. Measured as the gain over

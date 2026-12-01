@@ -308,6 +308,8 @@ python streaming_demo.py --run runs/xlmr_l1-0.5_final --pair "Spanish–English"
 python audit_leakage.py --run runs/xlmr_l1-0.5_final --utts 30 --modes words --out results/leakage_audit_xlmr.json
 python audit_leakage.py --utts 200 --modes full words --out results/leakage_audit.json   # shipped audit (no checkpoint)
 python prefix_seg_eval.py --run runs/xlmr_l1-0.5_final --out results/prefix_seg_eval.json
+python plot_phase2.py --runs runs/mbert_l1-0.5_final runs/xlmr_l1-0.5_final runs/xglm_l1-0.5_final \
+    --labels mBERT XLM-R XGLM --baseline results/loader_baseline_results.json --out figs   # paper Figure 3
 python make_gold_sheet.py --out data/gold/gold_sheet.csv      # annotate, then:
 python gold_eval.py --sheet data/gold/gold_sheet.csv --out results/gold_eval.json
 ```

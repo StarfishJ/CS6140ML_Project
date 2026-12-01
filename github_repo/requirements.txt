@@ -9,3 +9,6 @@ pyvi==0.1.1
 torch==2.14.1
 transformers==5.20.1
 huggingface_hub==2.0.0
+sentencepiece==0.2.2   # XLM-R / XGLM tokenizers
+numpy==2.5.3
+matplotlib==3.11.2     # plot_phase2.py only
