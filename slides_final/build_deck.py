@@ -50,6 +50,8 @@ if _mb.exists():
 
 pr = final['pair_results']
 pairs = sorted(pr, key=lambda p: -pr[p]['switch']['f1'])
+xgr = json.load(open(REPO / 'runs/xglm_l1-0.5_final/results.json'))   # natively causal decoder
+xgp = xgr['pair_results']
 xl = fa['models']['XLM-R']; do = fa['models']['dur-only']
 types = final['switch_types']['boundary']['groups']
 
@@ -213,9 +215,9 @@ notes(s, 'Speaker 1. Walk through the example. Standing on "to" we may only use 
       'universality: does one method work equally well across typologically different pairs?')
 
 # 3 ---- model
-s = new('Method', 'One causal encoder, two heads')
+s = new('Method', 'One causal backbone, two heads')
 steps = [('Word-by-word input', 'BOS + each word tokenized alone; no subword crosses into xₜ₊₁'),
-         ('Shared encoder, causal mask', 'XLM-R or mBERT base; token j attends only to tokens ≤ j'),
+         ('Shared causal backbone', 'XLM-R / mBERT + causal mask, or XGLM (a decoder); token j sees only tokens ≤ j'),
          ('Read hₜ', 'hidden state at the last subword of xₜ'),
          ('Two linear heads', 'switch (2 classes) · duration (3 classes)')]
 for i, (a, b_) in enumerate(steps):
@@ -231,10 +233,11 @@ text(s, 7.6, 2.6, 4.9, 1.3, ['Both cross-entropy, ignore_index = −1: the durat
 box(s, 7.3, 4.2, 5.4, 2.3, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06, name='Check card')
 text(s, 7.6, 4.4, 4.9, 0.4, 'Causality is tested, not assumed', size=18, bold=True)
 text(s, 7.6, 4.9, 4.9, 1.5, ['One pass = each prefix alone (max diff 7 × 10⁻⁷).',
-     'A bidirectional encoder fails the same check.', '13 unit tests; check repeated before every run.'],
+     'Randomizing every token after xₜ moves hₜ by exactly 0;', 'a bidirectional encoder fails both. 17 unit tests.'],
      size=14, color=GREY, spacing=4)
 notes(s, 'Speaker 1. The model from Update 2, unchanged for the final runs. Each word is tokenized on its own, so no '
-      'subword piece reaches into the next word. The encoder runs with a causal mask; we read the hidden state at '
+      'subword piece reaches into the next word. The encoder runs with a causal mask; in the final stage we also '
+      'tried XGLM, a decoder that is causal by pre-training. We read the hidden state at '
       'the last subword of the current word and feed two linear heads. The duration loss ignores every position '
       'without a switch, so duration is learned from about one word in ten. We keep lambda-2 = 0.5, the best fixed '
       'weight from Update 2. Causality is checked numerically before every run. Hand over to Speaker 2.')
@@ -255,75 +258,79 @@ for i, (a, b_) in enumerate(items):
     text(s, cx + 0.75, cy + 0.42, 5.1, 0.6, b_, size=14, color=GREY)
 box(s, 0.7, 5.6, 11.9, 1.0, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.1, name='Not done card')
 text(s, 1.0, 5.72, 11.4, 0.8, [[('Planned but not done: ', {'bold': True, 'color': NAVY}),
-     ('ordinal regression for duration; a natively causal decoder (XGLM) is training. ', {}),
-     ('Also done: ', {'bold': True, 'color': NAVY}), ('label check for the two Chinese pairs; prefix-only segmentation measured.', {})]],
+     ('ordinal regression for duration. ', {}),
+     ('Also done: ', {'bold': True, 'color': NAVY}), ('a natively causal decoder (XGLM); a label check for the two Chinese '
+      'pairs; prefix-only segmentation measured.', {})]],
      size=14, color=GREY, anchor=MSO_ANCHOR.MIDDLE)
 notes(s, 'Speaker 2. Six additions since Update 2, each answering a final checklist item or a gap we listed in '
       'Update 2: switch-type scoring, a duration-only ablation and a class-weighted duration loss, a second mBERT seed with bootstrap confidence '
       'intervals, an error analysis, an end-to-end leakage audit and the demo. Be upfront about what we did not do: '
-      'ordinal regression; the natively causal decoder is still training. We also checked 200 labels of the two '
+      'ordinal regression. We also fine-tuned a natively causal decoder, XGLM, checked 200 labels of the two '
       'Chinese pairs and measured prefix-only segmentation. The final runs used the same code and '
       'settings on a free Kaggle T4 GPU; XLM-R reproduces Update 2 within .001 F1, mBERT within .002.')
 
 # 5 ---- final synthesis
-s = new('Final performance synthesis', 'XLM-R: .627 Anticipatory F1, .591 duration accuracy')
-stat(s, 0.7, 1.7, 3.8, f3(xl['f1_mean']), f'Anticipatory F1, mean of 15 pairs\n95% CI {f3(xl["f1_mean_ci95"][0])}–{f3(xl["f1_mean_ci95"][1])}', h=1.65)
-stat(s, 0.7, 3.5, 3.8, f3(xl['dur_acc_mean']), f'Duration accuracy at true switches\n95% CI {f3(xl["dur_acc_ci95"][0])}–{f3(xl["dur_acc_ci95"][1])}', h=1.65)
-stat(s, 0.7, 5.3, 3.8, f'{final["summary"]["joint_hit_rate_mean"]*100:.0f}%', 'of switches anticipated AND given the right length',
+xg = fa['models']['XGLM']
+s = new('Final performance synthesis', 'Best: the XGLM decoder, .646 F1 and .599 duration accuracy')
+stat(s, 0.7, 1.7, 3.8, f3(xg['f1_mean']), f'Anticipatory F1 (XGLM), mean of 15 pairs\n95% CI {f3(xg["f1_mean_ci95"][0])}–{f3(xg["f1_mean_ci95"][1])}; XLM-R {f3(xl["f1_mean"])}', h=1.65, color=NAVY)
+stat(s, 0.7, 3.5, 3.8, f3(xg['dur_acc_mean']), f'Duration accuracy at true switches\n95% CI {f3(xg["dur_acc_ci95"][0])}–{f3(xg["dur_acc_ci95"][1])}; XLM-R {f3(xl["dur_acc_mean"])}', h=1.65, color=NAVY)
+stat(s, 0.7, 5.3, 3.8, f'{xgr["summary"]["joint_hit_rate_mean"]*100:.0f}%', 'of switches anticipated AND given the right length',
      color=ORANGE, vsize=40, h=1.5)
 cd = CategoryChartData()
-cats = ['Always switch', 'Current word', 'mBERT', 'XLM-R']
+cats = ['Always switch', 'Current word', 'mBERT', 'XLM-R', 'XGLM']
 cd.categories = cats
-cd.add_series('Anticipatory F1', (.189, .426, MBERT['f1'] if MBERT else .614, float(f3(xl['f1_mean']))))
+cd.add_series('Anticipatory F1', (.189, .426, MBERT['f1'] if MBERT else .614, float(f3(xl['f1_mean'])), float(f3(xg['f1_mean']))))
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(5.0), Inches(1.7), Inches(7.7), Inches(4.6), cd)
 ch = gf.chart; style_chart(ch, legend=False, maxv=0.8, fmt='.000', label_size=14); ch.has_title = False
 ch.plots[0].gap_width = 60
 pts = ch.plots[0].series[0].points
-for i, c in enumerate([LIGHT, LIGHT, ORANGE, BLUE]):
+for i, c in enumerate([LIGHT, LIGHT, ORANGE, BLUE, NAVY]):
     pts[i].format.fill.solid(); pts[i].format.fill.fore_color.rgb = c
 text(s, 5.0, 6.35, 7.7, 0.5, ('mBERT bar: Update 2 seed 42 until the final mBERT runs finish (TBD). ' if not MBERT else '')
-     + ((f'mBERT: seed 42 (seed 43: {MBERT["f1_s43"]:.3f}). '.replace('0.', '.') if 'f1_s43' in MBERT else 'mBERT: seed 42. ') if MBERT else '') + 'Baselines see only xₜ; all thresholds tuned on validation; test split.', size=11,
+     + ((f'mBERT: seed 42 (seed 43: {MBERT["f1_s43"]:.3f}). '.replace('0.', '.') if 'f1_s43' in MBERT else 'mBERT: seed 42. ') if MBERT else '') + 'XGLM: decoder pre-trained left to right. Thresholds tuned on validation; test split.', size=11,
      color=RED if not MBERT else GREY)
-notes(s, 'Speaker 2 (checklist: final performance synthesis). Final Anticipatory F1 is .627, confidence interval '
-      '.625 to .630 from bootstrapping source rows, so the interval is tight. Duration accuracy at true switches is '
-      '.591. Both are far above the baselines (.426 and .511). The orange card is the honest deployment number: only '
-      'about 39 percent of real switches are both anticipated and given the right length bin.')
+notes(s, 'Speaker 2 (checklist: final performance synthesis). Our best model is XGLM, a multilingual decoder '
+      'pre-trained left to right, fine-tuned with the same two heads and settings. Its Anticipatory F1 is .646, '
+      'confidence interval .644 to .649, and duration accuracy at true switches .599. That is .019 F1 and .008 '
+      'duration above XLM-R with a causal mask, better on 14 of 15 pairs, and far above the baselines (.426 and '
+      '.511). XGLM is twice the size of XLM-R base, so part of the gain may be size. The orange card is the honest '
+      'deployment number: only about 40 percent of real switches are both anticipated and given the right length bin.')
 
 # 6 ---- universality
-s = new('Universality metric σ', 'Every pair improves; XLM-R varies least, but gaps remain')
+s = new('Universality metric σ', 'Every pair improves; the decoder varies least, but gaps remain')
 cd = CategoryChartData()
 cd.categories = [p.replace('–English', '').replace('German–French', 'Ger–Fr') for p in pairs]
 cd.add_series('Naive (current word)', [NAIVE[p] for p in pairs])
-if MBERT: cd.add_series('mBERT', [MBERT['pairs'][p] for p in pairs])
-cd.add_series('XLM-R (final)', [pr[p]['switch']['f1'] for p in pairs])
+cd.add_series('XLM-R', [pr[p]['switch']['f1'] for p in pairs])
+cd.add_series('XGLM (decoder)', [xgp[p]['switch']['f1'] for p in pairs])
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.5), Inches(1.6), Inches(8.6), Inches(5.3), cd)
 ch = gf.chart; style_chart(ch, legend=True, maxv=0.9, fmt='.00', label_size=8)
 ch.plots[0].has_data_labels = False
 ch.plots[0].gap_width = 50; ch.plots[0].overlap = -10
-color_series(ch, [LIGHT] + ([ORANGE] if MBERT else []) + [BLUE])
+color_series(ch, [LIGHT, BLUE, NAVY])
 ch.category_axis.tick_labels.font.size = Pt(10)
-rows = [('Naive', '.102', False), ('mBERT', f3(MBERT['sd']) if MBERT else '.087*', not MBERT),
-        ('XLM-R', f3(xl['sd_f1']), False)]
-text(s, 9.5, 1.7, 3.3, 0.4, 'σ = SD of F1 across 15 pairs', size=14, color=GREY, bold=True)
-for i, (m, v, tbd) in enumerate(rows):
-    y = 2.2 + i * 0.95
-    box(s, 9.5, y, 3.3, 0.8, fill=ICE if m == 'XLM-R' else PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15,
+rows = [('Naive', '.102'), ('mBERT', f3(MBERT['sd'])), ('XLM-R', f3(xl['sd_f1'])), ('XGLM', f3(xg['sd_f1']))]
+text(s, 9.5, 1.6, 3.3, 0.4, 'σ = SD of F1 across 15 pairs', size=14, color=GREY, bold=True)
+for i, (m, v) in enumerate(rows):
+    y = 2.05 + i * 0.72
+    box(s, 9.5, y, 3.3, 0.62, fill=ICE if m == 'XGLM' else PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15,
         name='Sigma row')
-    text(s, 9.75, y, 1.5, 0.8, m, size=16, bold=True, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 11.0, y, 1.6, 0.8, v, size=26, bold=True, color=RED if tbd else (BLUE if m == 'XLM-R' else GREY),
+    text(s, 9.75, y, 1.5, 0.62, m, size=15, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 11.0, y, 1.6, 0.62, v, size=22, bold=True, color=NAVY if m == 'XGLM' else (BLUE if m == 'XLM-R' else GREY),
          anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.RIGHT, font=HEAD)
-gains = [pr[p]['switch']['f1'] - NAIVE[p] for p in pairs]
+cs = fa['comparisons']['XGLM:XLM-R:sd']
+gains = [xgp[p]['switch']['f1'] - NAIVE[p] for p in pairs]
 improved = sum(g > 0 for g in gains)
-text(s, 9.5, 5.1, 3.3, 1.85, [[(f'{improved}/15 pairs improve over the baseline (+{min(gains):.2f} to +{max(gains):.2f}).'
+text(s, 9.5, 5.0, 3.3, 2.0, [[(f'{improved}/15 pairs improve over the baseline (+{min(gains):.2f} to +{max(gains):.2f}).'
      .replace('+0.', '+.'), {'bold': True, 'color': NAVY})],
-     'XLM-R σ 95% CI ' + f'{f3(xl["sd_f1_ci95"][0])}–{f3(xl["sd_f1_ci95"][1])}. Korean, Japanese ≈ .8; Cantonese, Malay ≈ .53.',
-     f'SD of the gain over always-switch grows .080 → {f3(final["summary"]["universality_sd_gain"])}: '
-     'models gain most where words mark sentence ends.'] +
-     (['* Update 2 value; final runs TBD'] if not MBERT else []), size=12, color=GREY, spacing=3)
+     f'XGLM vs XLM-R: σ {cs["diff"]:.3f} (95% CI {cs["diff_ci95"][0]:.3f} to {cs["diff_ci95"][1]:.3f}).'.replace('0.', '.'),
+     'Korean, Japanese ≈ .8; Cantonese, Malay ≈ .55: the spread follows typology.'],
+     size=12, color=GREY, spacing=3)
 notes(s, 'Speaker 2 (checklist: universality metric). Sigma is the standard deviation of F1 across the 15 pairs. '
-      'It falls from .102 for the naive baseline to .085 for XLM-R, the lowest of the paradigms, with mBERT just '
-      'above. First point: every one of the 15 pairs improves over the baseline, from +.09 (Filipino) to +.27 '
-      '(German). Universality here means consistent performance across pairs, and that is not reached yet: Korean '
+      'It falls from .102 for the naive baseline to .087 for mBERT, .085 for XLM-R and .083 for XGLM, the decoder '
+      'pre-trained left to right: that paradigm has the lowest variance, and the paired bootstrap interval for its '
+      'difference to XLM-R excludes zero, although the difference is small. First point: every one of the 15 pairs '
+      'improves over the baseline. Universality here means consistent performance across pairs, and that is not reached yet: Korean '
       'and Japanese are near .8, Cantonese and Malay near .53. The spread follows typology: in Korean and Japanese '
       'the verb ending itself tells you a sentence is ending. Caveat: raw F1 rises with a pair\'s switch rate; '
       'measured as the gain over always-switch, the spread grows from .080 to .098, because the model gains most '
@@ -485,8 +492,8 @@ notes(s, 'Speaker 4. A prediction task is only meaningful if the model never see
 
 # 12 ---- conclusion
 s = new('Conclusion', 'What we learned')
-pts = [('.426 → .627', 'A causal multilingual encoder beats word-level baselines on all 15 pairs, without leakage.'),
-       ('σ .085', 'XLM-R is the most universal predictor tested; the spread that remains follows typology.'),
+pts = [('.426 → .646', 'Causal multilingual models beat word-level baselines on all 15 pairs, without leakage.'),
+       ('σ .083', 'A decoder pre-trained left to right (XGLM) is the best and most universal predictor tested.'),
        ('+.008', 'Multitask learning helps duration consistently, but 3–6 word bursts stay hard.'),
        ('.59 vs .84', 'Intra-sentential switches, above all single-word insertions, are the open problem.')]
 for i, (big, line) in enumerate(pts):
@@ -494,7 +501,7 @@ for i, (big, line) in enumerate(pts):
     text(s, 0.7, y, 3.0, 0.9, big, size=30, bold=True, color=BLUE, font=HEAD, anchor=MSO_ANCHOR.MIDDLE)
     text(s, 3.9, y, 8.7, 0.9, line, size=17, color=NAVY, anchor=MSO_ANCHOR.MIDDLE)
 text(s, 0.7, 6.3, 11.9, 0.6, [[('Next: ', {'bold': True, 'color': NAVY}),
-     ('a natively causal decoder, speaker and dialogue context, gold labels and natural (non-synthetic) data.', {})]],
+     ('speaker and dialogue context, checked labels for every pair, and natural (non-synthetic) data.', {})]],
      size=14, color=GREY)
 notes(s, 'Speaker 4. Four takeaways, one per line. Then the next steps.')
 
@@ -511,8 +518,10 @@ for i, (a, b_) in enumerate(dl):
     text(s, 1.55, y + 0.42, 10.5, 0.5, b_, size=14, color=ICE)
 text(s, 0.8, 6.3, 11.5, 0.4, 'Huanhuan Yan · Jiaming Li · Yuchen Huang · Zaixun Li', size=16, color=LIGHT)
 notes(s, 'Speaker 4 (checklist: deliverables confirmation). Paper, repository and performance JSONs are submitted. '
-      'Likely questions: Why not a decoder? Not done; compute moved to a free T4. Are labels reliable? Automatic, '
-      'spot checks 98-99% on Latin-script pairs. Why exclude punctuation? So the switch is anticipated before the '
+      'Likely questions: Is the decoder better only because it is bigger? Possibly in part: XGLM-564M is about '
+      'twice the size of XLM-R base, so pre-training direction and size are mixed; we ran one seed. Are labels '
+      'reliable? Automatic; spot checks 98-99% on Latin-script pairs, and 200 checked words of the Chinese pairs '
+      'had one wrong language, though 22% of their switch labels are switches into a Latin-script brand or name. Why exclude punctuation? So the switch is anticipated before the '
       'sentence-final mark is typed. Why is mBERT/XLM-R gap small? Same architecture and data; XLM-R has more '
       'pre-training data, including romanized Hindi.')
 

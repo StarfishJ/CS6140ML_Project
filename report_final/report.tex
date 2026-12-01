@@ -23,8 +23,8 @@ we built a leak-checked streaming pipeline and a causal dual-head transformer: a
 causal attention mask, a switch head and a duration head trained with $L=\lambda_1 L_{sw}+\lambda_2 L_{dur}$, where
 the duration loss ignores every position without a switch. The final XLM-R model reaches a mean Anticipatory F1 of
 .627 (95\% CI .625--.630) and a duration accuracy of .591 at true switches, against .426 and .511 for the best
-baselines; its spread across pairs, $\sigma_{universality}=.085$, is the lowest of the paradigms we compared
-(naive baseline .102, mBERT .087). Multitask learning helps duration: the same encoder trained on duration
+baselines, with $\sigma_{universality}=.085$ across pairs (naive baseline .102, mBERT .087). A decoder
+pre-trained left to right, XGLM, is better still and varies least (F1 .646, $\sigma$ .083, duration .599). Multitask learning helps duration: the same encoder trained on duration
 alone is less accurate on all 15 pairs (.583, paired difference +.008, CI +.006 to +.010), but the gain is small and
 the model still under-predicts medium (3--6 word) bursts. Intra-sentential switches are much harder than
 inter-sentential ones (switch recall .59 vs .84), and short one- or two-word insertions account for half of all
@@ -57,7 +57,7 @@ every test position by switch type (inter- vs intra-sentential) and report the m
 (2) ran a duration-only ablation to test whether multitask learning helps duration, with matched checkpoint
 selection; (3) added a second mBERT seed and bootstrap confidence intervals over source rows for F1, its SD and
 duration accuracy; (4) analysed hits, false alarms and misses; (5) audited leakage end to end, from raw text to
-prediction; and (6) built the streaming demo. Section~\ref{sec:changes} compares this with the plan in Update~2.
+prediction; (6) built the streaming demo; and (7) fine-tuned a decoder pre-trained left to right (XGLM). Section~\ref{sec:changes} compares this with the plan in Update~2.
 
 \section{Background and Related Work}
 \textbf{Code-switch prediction and modeling.} Solorio and Liu~\cite{solorio2008learning} addressed predicting where a
@@ -264,7 +264,8 @@ its own, where the chunk of word $i$ is the text after word $i-1$ up to the end 
 words, and the punctuation after $x_t$ falls into the next chunk, so the input at $t$ never contains it. A shared
 encoder (XLM-R base or mBERT base) runs with a causal attention mask, so token $j$ attends only to tokens $\leq j$;
 we load the encoder in decoder mode (\texttt{is\_decoder=True}), and a second implementation passes our own
-$[B,1,L,L]$ lower-triangular mask combined with the padding mask. The prediction for word $t$ is read at its last
+$[B,1,L,L]$ lower-triangular mask combined with the padding mask. As a second paradigm we fine-tune XGLM-564M
+\cite{lin2022xglm}, a multilingual decoder pre-trained left to right on CC100-XL, which is causal by construction. The prediction for word $t$ is read at its last
 subword: the hidden state $h_t$ passes through dropout to two linear heads, $W_{sw}\in\mathbb{R}^{2\times d}$ and
 $W_{dur}\in\mathbb{R}^{3\times d}$. One forward pass therefore scores every word of the utterance, which is equivalent to
 running the prefix $x_1..x_t$ once per word and is about an order of magnitude cheaper.
@@ -310,10 +311,8 @@ $10^{-5}$ relative difference, and a bidirectional encoder fails the same check,
 (2) Changing the logits at positions labelled $-1$ leaves $L_{dur}$ unchanged and their gradients are exactly zero.
 (3) A batch without switches gives a finite loss. (4) Each head alone sends gradient into the shared encoder.
 (5) Step-0 losses are $\ln 2$ and $\ln 3$. (6) Labels sit only at word-final subwords, never on padding.
-Six tests added for the final stage check that the switch-type ids follow the labels, that scoring by type is
-correct, that pairs without a scorable switch are skipped rather than counted as zero, that prefix segmentation
-ignores the future, that the demo's word units match training, and that the fast threshold search equals brute
-force; four more cover duration class weights, gradient checkpointing and a natively causal decoder. A second
+Eleven tests added for the final stage cover switch-type scoring, skipped pairs, prefix segmentation, the demo's
+word units, the threshold search, duration class weights, gradient checkpointing and a natively causal decoder. A second
 causal check replaces every token after $x_t$ by a random one at the same length and requires $h_t$ to stay the
 same; it is exactly 0 on the real encoders and catches a bidirectional one.
 Before every training run the causal check is repeated on 32 random positions of the real encoder, and the run stops
@@ -327,8 +326,8 @@ scored every 2,000 steps and the checkpoint with the best mean validation F1 is 
 thresholds are tuned on validation and the test split is used once. Because every training row is used, the random
 seed changes only the head initialization, dropout and data order. The Update~2 runs used one RTX Pro 6000 GPU of the
 Massachusetts AI Compute Resource in bf16, about half an hour per run. The final runs used the same code, data,
-split and settings on one Kaggle T4 GPU in fp32 (the T4 has no native bf16), about three hours per run; the
-rerun XLM-R model reproduces Update~2 within .001 F1 and .001 duration accuracy (Section~\ref{sec:final}).
+split and settings on one Kaggle T4 GPU in fp32 (the T4 has no native bf16), about three hours per run (XGLM, twice the size of XLM-R base: fp16 mixed precision with gradient
+checkpointing, five hours); the rerun XLM-R model reproduces Update~2 within .001 F1 and .001 duration accuracy (Section~\ref{sec:final}).
 
 \subsection{Final-stage evaluation}\label{sec:finaleval}
 \textbf{Switch types.} Each labelled position is assigned to a type from the sentence structure: if $x_{t+1}$
@@ -515,22 +514,25 @@ Model & F1 & $\sigma$ & Dur.\ acc. & Joint\\
 Naive (current word) & .426 & .102 & .511 & --\\
 mBERT (seed 42) & .615 [.612, .618] & .087 [.085, .090] & .586 [.583, .590] & .377\\
 mBERT (seed 43) & .615 [.612, .618] & .088 [.086, .091] & .587 [.584, .590] & .379\\
-XLM-R (final) & \textbf{.627} [.625, .630] & \textbf{.085} [.083, .088] & \textbf{.591} [.588, .595] & .387\\
+XLM-R (final) & .627 [.625, .630] & .085 [.083, .088] & .591 [.588, .595] & .387\\
+XGLM (decoder) & \textbf{.646} [.644, .649] & \textbf{.083} [.081, .085] & \textbf{.599} [.596, .603] & \textbf{.402}\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \textbf{Final synthesis.} Table~\ref{tab:final} gives the final numbers. The rerun XLM-R model
-($\lambda_2=0.5$) reaches an Anticipatory F1 of .627 and a duration accuracy of .591 (.607 pooled over all
-133,715 test switches), within .001 of the Update~2 run, and every pair stays within .005 of its Update~2 F1.
+($\lambda_2=0.5$) reaches an Anticipatory F1 of .627 and a duration accuracy of .591, within .001 of the Update~2 run.
 Bootstrap intervals are narrow (about $\pm$.003) and the two mBERT seeds agree to .0001 F1, so XLM-R's
-lead of .013 (CI .011--.014, all 15 pairs) is neither resampling nor seed noise. A live system needs both decisions right: only
-38.7\% of true switches are anticipated \emph{and} given the right length bin.
+lead of .013 (CI .011--.014, all 15 pairs) is neither resampling nor seed noise. XGLM is better on every measure: F1 +.019 over XLM-R
+(CI .017--.020; 14 of 15 pairs, all but Filipino), duration +.008 (CI .006--.010) and joint hit rate .402. A
+live system needs both decisions right: only 39--40\% of true switches are anticipated \emph{and} given the right bin.
 
-\textbf{Universality.} XLM-R has the lowest variance of the paradigms we compared: $\sigma_{universality}=.085$
-(CI .083--.088), against .102 for the naive baseline and .087 for mBERT. The gap to mBERT is small (paired difference .002, CI .001--.003), and the
-two encoders rank the pairs almost identically (Spearman $\rho=.98$), so the remaining spread is a property of the pairs (Korean and Japanese words mark sentence ends; Section~\ref{sec:results})
-rather than of either encoder. Within each switch type the spread is similar (SD .090 intra, .074 inter).
+\textbf{Universality.} The natively causal decoder has the lowest variance: $\sigma_{universality}=.083$
+(CI .081--.085), against .085 for XLM-R (paired difference .002, CI .001--.004), .087--.088 for mBERT and .102 for
+the naive baseline. XGLM gains most on Romance, Arabic and Chinese pairs (about +.03) and least on Hindi, Cantonese
+and Filipino, whose labels are the weakest or most ambiguous. All models rank the pairs almost identically
+(Spearman $\rho\geq.97$), so the remaining spread is a property of the pairs (Korean and Japanese words mark
+sentence ends; Section~\ref{sec:results}) rather than of the encoder. Within each switch type the spread is similar (SD .090 intra, .074 inter).
 
 \begin{table}[t]
 \caption{Does multitask learning help duration? XLM-R, duration scored at the same 133,715 true test switches.
@@ -552,9 +554,7 @@ Multitask, weighted & .572 & .586 & \textbf{.549} & .520 & \textbf{.470} & \text
 
 \textbf{Burstiness: does multitask learning help duration?} Yes, a little and consistently
 (Table~\ref{tab:dur}). With the same encoder, data and selection rule, adding the switch task raises duration
-accuracy from .583 to .591 (paired difference +.008, CI .006--.010), and the multitask model is better on all 15 pairs, by .004 (Hindi) to .019 (German--English). The
-switch task supplies a label at every word (against one in ten for duration) and makes the encoder track where the
-current span is about to end. Both models share one weakness: medium bursts of 3--6 words are recalled only 30\% of the time and predicted for
+accuracy from .583 to .591 (paired difference +.008, CI .006--.010), and the multitask model is better on all 15 pairs, by .004 (Hindi) to .019 (German--English). Both models share one weakness: medium bursts of 3--6 words are recalled only 30\% of the time and predicted for
 14\% of switches although they are 24\% of them, while the 1--2 and 7+ bins are recognized two times in three. From the prefix alone, a 3--6 word phrase is easily confused with a
 single inserted noun or a whole clause. Weighting the duration loss by inverse bin frequency moves recall to the
 medium bin (.303 $\rightarrow$ .470) at the cost of short insertions (.691 $\rightarrow$ .520): balanced
@@ -657,27 +657,27 @@ before seeing \emph{and}, but underestimates the English span, and it misses the
 \section{Changes since Update 2}\label{sec:changes}
 Update~2 planned six items for the final stage. \textbf{Done:} inter- vs intra-sentential scoring with the macro
 average (Section~\ref{sec:final}); the streaming demo and this paper; bootstrap intervals over source rows;
-prefix-only segmentation, measured at test time (Section~\ref{sec:data}); class weighting for duration;
+a natively causal decoder (XGLM); prefix-only segmentation, measured at test time (Section~\ref{sec:data});
+class weighting for duration;
 new: the leakage audit, the error analysis and the joint hit rate.
 \textbf{Partly done:} a second seed for both encoders, not three for every setting (seeds differ by at most .001);
 a label check for the two Chinese pairs, which we can read, instead of Hindi and Filipino.
-\textbf{Not done:} a natively causal decoder; ordinal regression for duration.
+\textbf{Not done:} ordinal regression for duration.
 
 \section{Limitations}
 Word language labels are automatic (script, wordfreq, a MuRIL tagger) and checked only for the two Chinese pairs;
 Filipino and Hindi, the pairs with the smallest gains, have the weakest labels and were not checked.
-SwitchLingua is generated by GPT-4o, and results may not carry over to natural conversation. Both encoders were
-pre-trained bidirectionally and see a causal mask only during fine-tuning; we did not test a natively causal
-model. Near-duplicate
+SwitchLingua is generated by GPT-4o, and results may not carry over to natural conversation. XGLM is twice the
+size of XLM-R base, so its gain mixes pre-training direction with model size, and it was run with one seed. Near-duplicate
 utterances may cross splits.
 
 \section{Conclusion}
-A causal multilingual encoder with two heads anticipates code-switches from the prefix alone far better than
-word-level baselines on all 15 SwitchLingua pairs (F1 .627 vs .426), with no future leakage. XLM-R varies least
-across pairs ($\sigma_{universality}=.085$), but the spread follows typology: words that mark sentence ends make
-a pair easy. Multitask learning helps duration slightly; medium bursts stay hard, even with class weighting.
-The open problem is intra-sentential switching, above all single-word insertions; a natively causal model,
-dialogue context and natural data are the next steps.
+A causal multilingual model with two heads anticipates code-switches from the prefix alone far better than
+word-level baselines on all 15 SwitchLingua pairs, with no future leakage. A decoder pre-trained left to right
+(XGLM) is the best and most universal predictor we tested (F1 .646, $\sigma_{universality}=.083$), ahead of XLM-R
+with a causal mask (.627, .085), but the spread follows typology: words that mark sentence ends make a pair easy.
+Multitask learning helps duration slightly; medium bursts stay hard, even with class weighting. The open problem is
+intra-sentential switching, above all single-word insertions; dialogue context and natural data are next.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}

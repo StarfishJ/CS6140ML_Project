@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{20}
+\begin{thebibliography}{21}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -126,6 +126,19 @@
   \bibinfo{pages}{3575--3585}.
 \newblock
 \href{https://doi.org/10.18653/v1/2020.acl-main.329}{doi:\nolinkurl{10.18653/v1/2020.acl-main.329}}
+
+
+\bibitem[Lin et~al\mbox{.}(2022)]%
+        {lin2022xglm}
+\bibfield{author}{\bibinfo{person}{Xi~Victoria Lin}, \bibinfo{person}{Todor
+  Mihaylov}, \bibinfo{person}{Mikel Artetxe}, \bibinfo{person}{Tianlu Wang},
+  \bibinfo{person}{Shuohui Chen}, {et~al\mbox{.}}}
+  \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Few-shot Learning with Multilingual Generative
+  Language Models}. In \bibinfo{booktitle}{\emph{Proceedings of the 2022
+  Conference on Empirical Methods in Natural Language Processing (EMNLP)}}.
+  \bibinfo{pages}{9019--9052}.
+\newblock
 
 
 \bibitem[Liu et~al\mbox{.}(2019)]%

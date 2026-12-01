@@ -44,6 +44,7 @@ Everything for the Final is in `github_repo/` (code, run logs, performance JSONs
 * Switch types, error analysis, a class-weighted duration loss, an end-to-end leakage audit, test-time prefix-only
   segmentation and a label check for the two Chinese pairs; `streaming_demo.py` prints the Next-Token Switch
   Probability and the Anticipated Duration word by word.
-* A natively causal decoder (XGLM-564M) is training; its results will be added.
+* A decoder pre-trained left to right (XGLM-564M) is the best and most universal model: F1 0.646 (+0.019 over
+  XLM-R, 14 of 15 pairs), σ 0.083, duration accuracy 0.599.
 
 See [github_repo/README.md](github_repo/README.md) for the commands and all numbers.

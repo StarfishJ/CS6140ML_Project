@@ -4,7 +4,8 @@
   "mBERT": "runs/mbert_l1-0.5_final",
   "mBERT-s43": "runs/mbert_l1-0.5_final_s43",
   "dur-only": "runs/xlmr_dur_only",
-  "durw": "runs/xlmr_l1-0.5_durw"
+  "durw": "runs/xlmr_l1-0.5_durw",
+  "XGLM": "runs/xglm_l1-0.5_final"
  },
  "bootstrap": 1000,
  "unit": "source row, resampled within pair",
@@ -264,6 +265,57 @@
     "3-6": 0.2785,
     "7+": 0.3455
    }
+  },
+  "XGLM": {
+   "f1_mean": 0.6461,
+   "f1_mean_ci95": [
+    0.6436,
+    0.6486
+   ],
+   "sd_f1": 0.0828,
+   "sd_f1_ci95": [
+    0.0805,
+    0.0852
+   ],
+   "dur_acc_mean": 0.5993,
+   "dur_acc_ci95": [
+    0.596,
+    0.6028
+   ],
+   "dur_bin_recall_mean_over_pairs": {
+    "1-2": 0.6771,
+    "3-6": 0.3168,
+    "7+": 0.6544
+   },
+   "dur_bin_confusion_pooled": {
+    "rows=true, cols=pred, bins": [
+     "1-2",
+     "3-6",
+     "7+"
+    ],
+    "matrix": [
+     [
+      46477,
+      5477,
+      9833
+     ],
+     [
+      13723,
+      9641,
+      8796
+     ],
+     [
+      9115,
+      4601,
+      26052
+     ]
+    ]
+   },
+   "dur_pred_share_pooled": {
+    "1-2": 0.5184,
+    "3-6": 0.1475,
+    "7+": 0.3342
+   }
   }
  },
  "comparisons": {
@@ -480,6 +532,100 @@
     "Spanish–English": 0.0242,
     "Vietnamese–English": 0.0206
    }
+  },
+  "XGLM:XLM-R:f1": {
+   "diff": 0.0186,
+   "diff_ci95": [
+    0.0172,
+    0.0199
+   ],
+   "share_of_resamples_A_better": 1.0,
+   "pairs_A_better": 14,
+   "per_pair_diff": {
+    "Arabic–English": 0.0326,
+    "Cantonese–English": 0.0039,
+    "Chinese–English": 0.0301,
+    "Filipino–English": -0.0085,
+    "French–English": 0.0328,
+    "German–English": 0.0263,
+    "German–French": 0.0152,
+    "Hindi–English": 0.0041,
+    "Italian–English": 0.0244,
+    "Japanese–English": 0.01,
+    "Korean–English": 0.0107,
+    "Malay–English": 0.012,
+    "Russian–English": 0.0278,
+    "Spanish–English": 0.0296,
+    "Vietnamese–English": 0.0279
+   }
+  },
+  "XGLM:XLM-R:sd": {
+   "diff": -0.0023,
+   "diff_ci95": [
+    -0.0036,
+    -0.0009
+   ],
+   "share_of_resamples_A_better": 0.0
+  },
+  "XGLM:XLM-R:dur_acc": {
+   "diff": 0.008,
+   "diff_ci95": [
+    0.0059,
+    0.01
+   ],
+   "share_of_resamples_A_better": 1.0,
+   "pairs_A_better": 14,
+   "per_pair_diff": {
+    "Arabic–English": 0.0037,
+    "Cantonese–English": 0.0054,
+    "Chinese–English": 0.021,
+    "Filipino–English": -0.0001,
+    "French–English": 0.0154,
+    "German–English": 0.0066,
+    "German–French": 0.0054,
+    "Hindi–English": 0.0069,
+    "Italian–English": 0.0161,
+    "Japanese–English": 0.0056,
+    "Korean–English": 0.0058,
+    "Malay–English": 0.0044,
+    "Russian–English": 0.0059,
+    "Spanish–English": 0.0087,
+    "Vietnamese–English": 0.0085
+   }
+  },
+  "XGLM:mBERT:f1": {
+   "diff": 0.0312,
+   "diff_ci95": [
+    0.0296,
+    0.0328
+   ],
+   "share_of_resamples_A_better": 1.0,
+   "pairs_A_better": 14,
+   "per_pair_diff": {
+    "Arabic–English": 0.0531,
+    "Cantonese–English": 0.0181,
+    "Chinese–English": 0.0573,
+    "Filipino–English": -0.002,
+    "French–English": 0.0413,
+    "German–English": 0.038,
+    "German–French": 0.0307,
+    "Hindi–English": 0.0131,
+    "Italian–English": 0.039,
+    "Japanese–English": 0.0173,
+    "Korean–English": 0.0174,
+    "Malay–English": 0.0275,
+    "Russian–English": 0.0416,
+    "Spanish–English": 0.0388,
+    "Vietnamese–English": 0.0365
+   }
+  },
+  "XGLM:mBERT:sd": {
+   "diff": -0.0043,
+   "diff_ci95": [
+    -0.0057,
+    -0.0028
+   ],
+   "share_of_resamples_A_better": 0.0
   }
  }
 }
