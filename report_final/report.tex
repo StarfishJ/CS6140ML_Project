@@ -531,7 +531,7 @@ live system needs both decisions right: only 39--40\% of true switches are antic
 (CI .081--.085), against .085 for XLM-R (paired difference .002, CI .001--.004), .087--.088 for mBERT and .102 for
 the naive baseline. XGLM gains most on Romance, Arabic and Chinese pairs (about +.03) and least on Hindi, Cantonese
 and Filipino, whose labels are the weakest or most ambiguous. All models rank the pairs almost identically
-(Spearman $\rho\geq.97$), so the remaining spread is a property of the pairs (Korean and Japanese words mark
+(Spearman $\rho$ .94--.98), so the remaining spread is a property of the pairs (Korean and Japanese words mark
 sentence ends; Section~\ref{sec:results}) rather than of the encoder. Within each switch type the spread is similar (SD .090 intra, .074 inter).
 
 \begin{table}[t]
@@ -601,6 +601,7 @@ F1 spans .46--.75, covers 81\% of switches and tracks each pair's overall F1 ($r
 \label{tab:errors}
 \small
 \setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrl}
 \toprule
 Outcome & Count & Breakdown\\
@@ -610,7 +611,7 @@ Misses & 43,702 & intra 91\% (1--2 words 52\%, 3--6 23\%, 7+ 16\%); inter 9\%\\
 False alarms & 61,978 & switch 1--2 words later 40\%, just after a switch 13\%,\\
 & & sentence boundary 3\%, other 43\%; mean $P$ .54\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Qualitative analysis}

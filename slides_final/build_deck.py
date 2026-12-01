@@ -419,7 +419,7 @@ cards = [('Hits', f'{err["hits"]/sw*100:.0f}%', BLUE, f'of real switches anticip
          ('Misses', f'{err["misses"]/sw*100:.0f}%', GREY, f'of real switches missed ({err["misses"]:,})',
           ['91% inside sentences', f'{mk["intra/1-2"]["share"]*100:.0f}% are 1–2 word insertions',
            'Mean P(switch) .14 (vs .04 at no switch)'])]
-text(s, 0.7, 1.38, 11.9, 0.3, f'{N_TEST/1e6:.2f}M test positions; {sw/N_TEST*100:.1f}% are switches and the model flags '
+text(s, 0.7, 1.38, 11.9, 0.3, f'XLM-R, {N_TEST/1e6:.2f}M test positions; {sw/N_TEST*100:.1f}% are switches and the model flags '
      f'{(err["hits"]+err["false_alarms"])/N_TEST*100:.1f}% (precision .593, recall .674).', size=13, color=GREY,
      name='Context line')
 for i, (ttl, num, col, sub, lines) in enumerate(cards):
