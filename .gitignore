@@ -16,3 +16,6 @@ sources/
 
 # presentation deck lives in the team's Google Slides
 slides_final/
+
+# downloaded reference papers (copyrighted; kept locally only)
+report_final/references/
