@@ -160,6 +160,22 @@ loss weights during training so that the gradient norms of all tasks on the shar
 adjusted to each task's training rate. Although it matched or beat a grid search over weights on depth, normal and
 keypoint tasks, it needs an extra gradient computation per step and its own hyperparameter.
 
+Lin et al.~\cite{lin2022xglm} addressed few-shot learning across many languages with generative models. They
+trained XGLM, decoder-only multilingual language models of up to 7.5B parameters on a balanced 30-language CC100-XL
+corpus, which outperform a GPT-3 model of comparable size on multilingual commonsense reasoning and natural language
+inference. Although XGLM is pre-trained left to right, as streaming prediction requires, it was evaluated only on
+tasks that see the full input, not on anticipating the next language.
+
+Cui et al.~\cite{cui2019classbalanced} addressed training on long-tailed class distributions. They reweight the loss
+by the effective number of samples of each class, a smoothed inverse frequency, and improve accuracy on long-tailed
+CIFAR, ImageNet and iNaturalist. Although reweighting raises recall on rare classes, it does so by moving predictions
+away from frequent ones, the trade-off we observe for duration.
+
+Koehn~\cite{koehn2004significance} addressed whether differences between evaluation scores are significant. He used
+bootstrap resampling of test sentences to estimate confidence intervals and to compare systems in pairs, showing that
+small test sets often cannot separate them. Although designed for machine translation, the paired bootstrap applies
+to any corpus-level metric, such as our mean F1 and its standard deviation across pairs.
+
 Xie et al.~\cite{xie2025switchlingua} addressed the lack of large, multilingual code-switching data. They built
 SwitchLingua with LinguaMaster, a GPT-4o multi-agent loop constrained by syntactic switch-point rules and speaker
 metadata, producing 420K text samples across 12 languages plus over 80 hours of recorded speech. Although it is the
