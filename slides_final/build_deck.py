@@ -157,8 +157,70 @@ def color_series(ch, colors):
         s.format.fill.solid(); s.format.fill.fore_color.rgb = c
 
 
+# Speaker script, one entry per slide (spoken English, about 1,200 words: ~9.5 min at 130 wpm, leaving time for
+# the live demo and hand-overs within 12 min). notes() uses it in place of the per-slide drafts.
+SCRIPT = {
+1: """[Speaker 1 · ~20 s]
+Hi everyone, we're Huanhuan, Jiaming, Yuchen and Zaixun. Our project is predictive multitask learning for streaming code-switching: while a bilingual person is typing or speaking, can a model tell that the next word will switch language, and how long the new language will last?""",
+2: """[Speaker 1 · ~60 s]
+Here's the task. Say someone types "I want to", and the next words are Korean. Standing on "to", the model only sees the words so far: never the next word, and never the punctuation after it.
+It makes two predictions. First, the switch: will the next word be in the other language? Here, yes. Second, the duration: how long the new-language stretch will be, one to two, three to six, or seven-plus words. Here, one to two.
+Because the project is about universality, we use the same method on all 15 language pairs of SwitchLingua, and we look at the F1 of every pair and at how much it varies across pairs, the standard deviation sigma.""",
+3: """[Speaker 1 · ~55 s]
+The model has four steps. Each word is tokenized on its own, so no subword can reach into the next word. A shared multilingual backbone reads the prefix causally: XLM-R or mBERT with a causal mask, or XGLM, a decoder pre-trained left to right.
+We take the hidden state at the last subword of the current word and feed two small heads, one for the switch and one for the duration. The loss is lambda-one times the switch loss plus lambda-two times the duration loss, and the duration loss is ignored wherever no switch follows.
+We don't just assume the model is causal: we test it before every run. Now Speaker 2 on what's new.""",
+4: """[Speaker 2 · ~70 s]
+Since Update 2, we moved every part of the project forward.
+On the problem side, we now score every position as a switch at a sentence boundary or inside a sentence, as the project asks, and we checked 200 labels of the two Chinese pairs.
+On methodology, we added XGLM, which became our best model, and two experiments on how duration is learned.
+On results, every number now has a bootstrap confidence interval, a second seed confirms the differences, and we analysed the errors.
+And on implementation: an end-to-end leakage audit, the streaming demo and 17 unit tests. All final runs used the same code on a Kaggle GPU and reproduce Update 2 within .001.""",
+5: """[Speaker 2 · ~55 s]
+Here are the final numbers. Our best model is XGLM: an Anticipatory F1 of .646, with a tight confidence interval, and a duration accuracy of .599 at the true switches.
+That's ahead of XLM-R at .627 and mBERT at .615, and far ahead of the word-level baseline at .426. XGLM beats XLM-R on 14 of the 15 pairs.
+The orange card is our strictest measure: 40 percent of real switches are both anticipated and given the right length.""",
+6: """[Speaker 2 · ~55 s]
+Universality. Sigma is the standard deviation of F1 across the 15 pairs. It drops from .102 for the baseline to .087 for mBERT, .085 for XLM-R and .083 for XGLM. So the left-to-right decoder is the paradigm with the lowest variance, and the paired bootstrap confirms its difference to XLM-R.
+Every single pair improves over the baseline. The order of the pairs follows typology: Korean and Japanese lead because their verb endings signal that a sentence is about to end.
+Over to Speaker 3.""",
+7: """[Speaker 3 · ~60 s]
+Does multitask learning help duration? We trained the same encoder on duration alone and compared it with the multitask model at the same switches. Multitask is better by .008, the confidence interval is above zero, and it wins on all 15 pairs. Our reading: both tasks need to know when the current stretch is about to end.
+We also tried weighting the duration loss by how rare each length is, the orange bars. Recall for three-to-six-word spans jumps from .30 to .47 while short spans drop, so we keep the unweighted model, which has the higher overall accuracy.""",
+8: """[Speaker 3 · ~50 s]
+Next, switch types. A switch at a sentence boundary is anticipated 84 percent of the time; a switch inside a sentence, 59 percent.
+At a boundary, switching is the norm, and the model learns to see the sentence end coming. Inside a sentence, a switch depends on which word comes next. The dataset's own type labels agree.
+This also corrects our guess from Update 2: the differences between pairs come mainly from switches inside sentences.""",
+9: """[Speaker 3 · ~55 s]
+Now hits versus false alarms. Across 1.2 million test positions, the model anticipates two thirds of real switches and flags only 5.6 percent of the positions where no switch follows.
+False alarms are mostly near-misses: 40 percent come one or two words before a real switch. Misses are mostly single words inserted inside a sentence, like one English noun in a Chinese sentence, which give little warning.
+So the model senses that a language stretch is ending; the hard part is timing it to the exact word. Over to Speaker 4.""",
+10: """[Speaker 4 · ~60 s, incl. running the command]
+Here's the demo. The script reads a sentence word by word and, after each word, prints the probability that the next word switches and the expected length. [Run it.]
+Look at "hermana": the model has only seen Spanish, yet the switch probability jumps to .29, right before the sentence turns to English. It jumps again at "shoes", .21, right before it switches back. Every other word stays at .07 or below. Both stay just under this pair's threshold of .34, but the signal is exactly where the switches are, and at "shoes" it already predicts the right length, three to six words.
+The verify flag confirms that the word-by-word output equals one causal pass.""",
+11: """[Speaker 4 · ~45 s]
+How do we know there's no leakage? For every position, we replaced everything after the current word and reran the whole pipeline from raw text: the prediction never changed. A bidirectional encoder, our control, changes almost every prediction.
+A second check randomizes all later tokens, and the hidden state doesn't move at all. And segmenting Chinese, Cantonese, Japanese and Vietnamese from the prefix alone changes just 5 of 381,917 decisions.""",
+12: """[Speaker 4 · ~35 s]
+To sum up. Causal multilingual models beat word-level baselines on all 15 pairs without leakage, from .426 to .646. A decoder pre-trained left to right is the best and most universal predictor we tested. Multitask learning helps duration on every pair. And switches inside a sentence are harder to anticipate than at a boundary.
+Next, we'd add speaker and dialogue context and test on natural conversations.""",
+13: """[Speaker 4 · ~10 s]
+The paper, the repository and the performance JSONs are all submitted. Thank you, we're happy to take questions.
+
+--- Q&A prep (only if asked; not part of the talk) ---
+- Is XGLM better only because it is bigger? Possibly in part: XGLM-564M is about twice the size of XLM-R base, so pre-training direction and size are mixed, and we ran one seed. A same-size comparison would separate them.
+- The sigma differences are small; do they matter? They are small (.002 to XLM-R) but the paired bootstrap interval excludes zero; the bigger point is that every model ranks the pairs almost the same way, so the spread comes from the languages.
+- Are the labels reliable? They are automatic. Spot checks agree 98-99% on Latin-script pairs; of 200 checked words in the Chinese pairs one language was wrong, though 22% of their switch labels are switches into a Latin-script brand or name.
+- Why not use the class-weighted model? It lifts 3-6 word recall but lowers 1-2 word recall and overall accuracy by .019; switch F1 is the same.
+- Why exclude punctuation? So the switch is anticipated before the sentence-final mark is typed; with punctuation the task is much easier and not comparable.
+- Why is the demo on the Update 2 checkpoint? Same settings as the final XLM-R run, test F1 .628; the per-pair threshold differs (.34 vs .29), which is why hermana stays just below it.
+- Why is mBERT behind XLM-R? Same architecture and data; XLM-R has far more pre-training data, including romanized Hindi.""",
+}
+
+
 def notes(slide, t):
-    slide.notes_slide.notes_text_frame.text = t
+    slide.notes_slide.notes_text_frame.text = SCRIPT.get(n, t)
 
 
 def f3(v):
