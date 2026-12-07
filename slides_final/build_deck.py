@@ -193,7 +193,7 @@ At a boundary, switching is the norm, and the model learns to see the sentence e
 This also corrects our guess from Update 2: the differences between pairs come mainly from switches inside sentences.""",
 9: """[Speaker 3 · ~55 s]
 Now hits versus false alarms. Across 1.2 million test positions, the model anticipates two thirds of real switches and flags only 5.6 percent of the positions where no switch follows.
-False alarms are mostly near-misses: 40 percent come one or two words before a real switch. Misses are mostly single words inserted inside a sentence, like one English noun in a Chinese sentence, which give little warning.
+40 percent of false alarms come one or two words before a real switch, more than twice the 17 percent you'd expect by chance. Misses are mostly single words inserted inside a sentence, like one English noun in a Chinese sentence, which give little warning.
 So the model senses that a language stretch is ending; the hard part is timing it to the exact word. Over to Speaker 4.""",
 10: """[Speaker 4 · ~60 s, incl. running the command]
 Here's the demo. The script reads a sentence word by word and, after each word, prints the probability that the next word switches and the expected length. [Run it.]
@@ -215,7 +215,11 @@ The paper, the repository and the performance JSONs are all submitted. Thank you
 - Why not use the class-weighted model? It lifts 3-6 word recall but lowers 1-2 word recall and overall accuracy by .019; switch F1 is the same.
 - Why exclude punctuation? So the switch is anticipated before the sentence-final mark is typed; with punctuation the task is much easier and not comparable.
 - Why is the demo on the Update 2 checkpoint? Same settings as the final XLM-R run, test F1 .628; the per-pair threshold differs (.34 vs .29), which is why hermana stays just below it.
-- Why is mBERT behind XLM-R? Same architecture and data; XLM-R has far more pre-training data, including romanized Hindi.""",
+- Why is mBERT behind XLM-R? Same architecture and data; XLM-R has far more pre-training data, including romanized Hindi.
+- Is the inter-sentential advantage just class imbalance (82.5% of boundary positions are switches)? Partly. "Always switch at a sentence boundary" would score F1 .90, but it needs to know that the next word starts a sentence, which the model never sees (no next word, no punctuation). Without that, the model reaches .87, close to that oracle; inside sentences it scores .56 against .16 for always-switch, so it adds most there.
+- How are the confidence intervals computed? Bootstrap over source rows (all words of a conversation stay together), resampled within each pair, 1,000 times; the same resamples for every model, so comparisons are paired; F1 is averaged over the 15 pairs inside each resample.
+- Do the intervals include training randomness? No, they cover test-set sampling. Seeds cover training: two mBERT seeds differ by .0001 F1 and two XLM-R seeds (Update 2) by at most .001. XGLM has one seed.
+- Is "40% of false alarms are early" meaningful? By chance, 17% of non-switch positions have a switch one or two words later; among false alarms it is 41%, 2.4 times more.""",
 }
 
 
@@ -484,7 +488,7 @@ notes(s, 'Speaker 3 (checklist: inter vs intra). Every test position is either a
       'F1 (correlation .94).')
 
 # 9 ---- qualitative
-s = new('Qualitative analysis', 'Hits vs. false alarms: most errors are near-misses')
+s = new('Qualitative analysis', 'False alarms often come just before a real switch')
 new_tag(s)
 fk = err['false_alarm_kinds']; mk = err['miss_kinds']
 N_TEST = 1242206                       # test positions (counted from preds_test.csv.gz)
