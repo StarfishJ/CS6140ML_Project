@@ -628,8 +628,8 @@ sentence, missed at probability .19) gives little warning in the prefix, and 52\
 switches.
 
 \begin{table}[t]
-\caption{Streaming demo (XLM-R, Spanish--English, threshold .29, our own sentence). At each word the model sees
-only the words so far. Span: most likely bin with probabilities for 1--2 / 3--6 / 7+.}
+\caption{Streaming demo (XLM-R, Update~2 checkpoint, threshold .34; our own sentence). At each word the model sees
+only the prefix. Span: most likely bin (probabilities 1--2 / 3--6 / 7+).}
 \label{tab:demo}
 \small
 \setlength{\tabcolsep}{3pt}
@@ -638,10 +638,10 @@ only the words so far. Span: most likely bin with probabilities for 1--2 / 3--6 
 $t$ & $x_t$ & $P$(sw) & Anticipated span & Actual next\\
 \midrule
 6 & mi & .01 & -- & stay\\
-7 & hermana & .37 & SWITCH, 1--2 (.42/.30/.28) & switch, 3--6\\
-8 & and & .01 & -- & stay\\
-12 & shoes & .22 & -- & switch, 3--6 (missed)\\
-13 & para & .06 & -- & stay\\
+7 & hermana & .29 & 1--2 (.42/.30/.28) & switch, 3--6 (missed)\\
+8 & and & .02 & -- & stay\\
+12 & shoes & .21 & 3--6 (.20/.62/.17) & switch, 3--6 (missed)\\
+13 & para & .05 & -- & stay\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -649,9 +649,10 @@ $t$ & $x_t$ & $P$(sw) & Anticipated span & Actual next\\
 \subsection{Streaming demo}
 \texttt{streaming\_demo.py} reads text word by word and, after each word, prints the Next-Token Switch Probability
 and the Anticipated Duration from the model fed only $x_1\dots x_t$ (Table~\ref{tab:demo}; input ``Ayer fui al
-mall con mi hermana and we bought new shoes para la fiesta.''). The model raises an alarm at \emph{hermana},
-before seeing \emph{and}, but underestimates the English span, and it misses the return to Spanish after
-\emph{shoes}. \texttt{--verify} checks every step against one causal pass (maximum difference $4.5\times10^{-7}$).
+mall con mi hermana and we bought new shoes para la fiesta.''). The switch probability jumps exactly at the two real switch
+points, \emph{hermana} (.29) and \emph{shoes} (.21; other words $\leq$.07), but stays just below the threshold; at
+\emph{shoes} the span (3--6) is right. \texttt{--verify} checks every step
+against one causal pass (maximum difference $3.6\times10^{-7}$).
 
 
 

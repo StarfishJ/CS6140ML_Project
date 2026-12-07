@@ -444,9 +444,9 @@ notes(s, 'Speaker 3 (checklist: qualitative analysis). Across 1.24 million test 
 # 10 ---- demo
 s = new('Project demo', 'Word by word: switch probability and anticipated span')
 rows = [('t', 'xₜ', 'P(switch next)', 'Anticipated span', 'Actual next'),
-        ('6', 'mi', '.01', '', 'stay'), ('7', 'hermana', '.37  SWITCH', '1–2 words (.42 / .30 / .28)', 'switch, 3–6'),
-        ('8', 'and', '.01', '', 'stay'), ('11', 'new', '.02', '', 'stay'),
-        ('12', 'shoes', '.22', '', 'switch, 3–6 (missed)'), ('13', 'para', '.06', '', 'stay')]
+        ('6', 'mi', '.01', '', 'stay'), ('7', 'hermana', '.29', '1–2 words (.42 / .30 / .28)', 'switch, 3–6 (missed)'),
+        ('8', 'and', '.02', '', 'stay'), ('11', 'new', '.02', '', 'stay'),
+        ('12', 'shoes', '.21', '3–6 words (.20 / .62 / .17)', 'switch, 3–6 (missed)'), ('13', 'para', '.05', '', 'stay')]
 tbl = s.shapes.add_table(len(rows), 5, Inches(0.7), Inches(1.8), Inches(8.0), Inches(3.6)).table
 widths = [0.6, 1.4, 1.9, 2.4, 1.7]
 for j, wv in enumerate(widths): tbl.columns[j].width = Inches(wv)
@@ -454,22 +454,25 @@ for i, row in enumerate(rows):
     for j, v in enumerate(row):
         cell = tbl.cell(i, j); cell.text = v
         p = cell.text_frame.paragraphs[0]; p.font.size = Pt(14); p.font.name = BODY
-        p.font.bold = i == 0 or (i == 2 and j == 2); p.font.color.rgb = WHITE if i == 0 else NAVY
-        cell.fill.solid(); cell.fill.fore_color.rgb = NAVY if i == 0 else (ICE if i == 2 else (PAPER if i % 2 else WHITE))
+        p.font.bold = i == 0 or (i in (2, 5) and j == 2); p.font.color.rgb = WHITE if i == 0 else NAVY
+        cell.fill.solid(); cell.fill.fore_color.rgb = NAVY if i == 0 else (ICE if i in (2, 5) else (PAPER if i % 2 else WHITE))
 text(s, 0.7, 5.6, 8.0, 0.8, [[('Input: ', {'bold': True, 'color': NAVY}),
-     ('"Ayer fui al mall con mi hermana and we bought new shoes para la fiesta." (Spanish–English, our own sentence)', {})]],
+     ('"Ayer fui al mall con mi hermana and we bought new shoes para la fiesta." (Spanish–English, our own sentence; '
+      'XLM-R, Update 2 checkpoint, threshold .34)', {})]],
      size=13, color=GREY)
 box(s, 9.1, 1.8, 3.6, 4.6, fill=NAVY, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05, name='Command card')
 text(s, 9.4, 2.0, 3.0, 0.4, 'Live', size=18, bold=True, color=WHITE)
-text(s, 9.4, 2.5, 3.2, 2.2, 'python streaming_demo.py\n  --run runs/xlmr_l1-0.5_final\n  --pair "Spanish–English"\n  --labels --verify\n  --text "…"',
+text(s, 9.4, 2.5, 3.2, 2.2, 'python streaming_demo.py\n  --run runs/xlmr_l1-0.5_full\n  --pair "Spanish–English"\n  --labels --verify\n  --text "…"',
      size=11, color=ICE, font='Courier New')
 text(s, 9.4, 4.75, 3.0, 1.5, ['Model sees only x₁ … xₜ at each step.', '--verify: equals one causal pass '
-     '(max diff 4.5 × 10⁻⁷).'], size=13, color=ICE, spacing=4)
+     '(max diff 3.6 × 10⁻⁷).'], size=13, color=ICE, spacing=4)
 notes(s, 'Speaker 4 (checklist: project demo). Run the command live if time allows; otherwise walk through the table. '
-      'After "hermana" the model has seen only Spanish, yet it raises the switch probability to .37 and fires: the '
-      'next word is indeed English. It guesses a short span, but the English stretch is 5 words, so the length is '
-      'wrong. After "shoes" it gives .22, below the threshold, and misses the return to Spanish. The verify flag '
-      'recomputes everything in one causal pass and confirms the word-by-word outputs are identical.')
+      'We use the Update 2 XLM-R checkpoint (same settings as the final run, test F1 .628). After "hermana" the model '
+      'has seen only Spanish, yet its switch probability jumps to .29, and after "shoes" to .21: exactly the two '
+      'places where the language really changes, while every other word stays at .07 or below. Both stay just under '
+      'this pair\'s threshold of .34, so neither fires: the model senses the switch coming but is not confident '
+      'enough. At "shoes" it even predicts the right length, 3 to 6 words. The verify flag recomputes everything in '
+      'one causal pass and confirms the word-by-word outputs are identical.')
 
 # 11 ---- leakage
 s = new('Verification', 'No future leakage, end to end')
