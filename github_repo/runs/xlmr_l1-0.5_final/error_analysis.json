@@ -1,0 +1,1348 @@
+{
+  "run": "runs/xlmr_l1-0.5_final",
+  "mean_p_switch_by_outcome": {
+    "hit": 0.7206,
+    "false_alarm": 0.5432,
+    "miss": 0.1437,
+    "stay": 0.0366
+  },
+  "all": {
+    "positions": 1242206,
+    "hits": 90192,
+    "false_alarms": 61978,
+    "misses": 43702,
+    "precision": 0.5927,
+    "recall": 0.6736,
+    "false_alarm_kinds": {
+      "boundary": {
+        "n": 2101,
+        "share": 0.0339
+      },
+      "early": {
+        "n": 24758,
+        "share": 0.3995
+      },
+      "late": {
+        "n": 8202,
+        "share": 0.1323
+      },
+      "other": {
+        "n": 26917,
+        "share": 0.4343
+      }
+    },
+    "miss_kinds": {
+      "inter/1-2": {
+        "n": 367,
+        "share": 0.0084
+      },
+      "inter/3-6": {
+        "n": 943,
+        "share": 0.0216
+      },
+      "inter/7+": {
+        "n": 2750,
+        "share": 0.0629
+      },
+      "inter/length unknown": {
+        "n": 2,
+        "share": 0.0
+      },
+      "intra/1-2": {
+        "n": 22754,
+        "share": 0.5207
+      },
+      "intra/3-6": {
+        "n": 9916,
+        "share": 0.2269
+      },
+      "intra/7+": {
+        "n": 6906,
+        "share": 0.158
+      },
+      "intra/length unknown": {
+        "n": 64,
+        "share": 0.0015
+      }
+    },
+    "hit_kinds": {
+      "inter/1-2": {
+        "n": 640,
+        "share": 0.0071
+      },
+      "inter/3-6": {
+        "n": 2851,
+        "share": 0.0316
+      },
+      "inter/7+": {
+        "n": 18185,
+        "share": 0.2016
+      },
+      "inter/length unknown": {
+        "n": 5,
+        "share": 0.0001
+      },
+      "intra/1-2": {
+        "n": 38026,
+        "share": 0.4216
+      },
+      "intra/3-6": {
+        "n": 18450,
+        "share": 0.2046
+      },
+      "intra/7+": {
+        "n": 11927,
+        "share": 0.1322
+      },
+      "intra/length unknown": {
+        "n": 108,
+        "share": 0.0012
+      }
+    }
+  },
+  "per_pair": {
+    "Arabic–English": {
+      "positions": 71171,
+      "hits": 4266,
+      "false_alarms": 3897,
+      "misses": 2191,
+      "precision": 0.5226,
+      "recall": 0.6607,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 48,
+          "share": 0.0123
+        },
+        "early": {
+          "n": 1656,
+          "share": 0.4249
+        },
+        "late": {
+          "n": 399,
+          "share": 0.1024
+        },
+        "other": {
+          "n": 1794,
+          "share": 0.4604
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 11,
+          "share": 0.005
+        },
+        "inter/3-6": {
+          "n": 10,
+          "share": 0.0046
+        },
+        "inter/7+": {
+          "n": 125,
+          "share": 0.0571
+        },
+        "intra/1-2": {
+          "n": 1074,
+          "share": 0.4902
+        },
+        "intra/3-6": {
+          "n": 537,
+          "share": 0.2451
+        },
+        "intra/7+": {
+          "n": 434,
+          "share": 0.1981
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 26,
+          "share": 0.0061
+        },
+        "inter/3-6": {
+          "n": 69,
+          "share": 0.0162
+        },
+        "inter/7+": {
+          "n": 1025,
+          "share": 0.2403
+        },
+        "intra/1-2": {
+          "n": 1579,
+          "share": 0.3701
+        },
+        "intra/3-6": {
+          "n": 878,
+          "share": 0.2058
+        },
+        "intra/7+": {
+          "n": 689,
+          "share": 0.1615
+        }
+      }
+    },
+    "Cantonese–English": {
+      "positions": 109528,
+      "hits": 6034,
+      "false_alarms": 4923,
+      "misses": 5243,
+      "precision": 0.5507,
+      "recall": 0.5351,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 247,
+          "share": 0.0502
+        },
+        "early": {
+          "n": 1501,
+          "share": 0.3049
+        },
+        "late": {
+          "n": 667,
+          "share": 0.1355
+        },
+        "other": {
+          "n": 2508,
+          "share": 0.5094
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 70,
+          "share": 0.0134
+        },
+        "inter/3-6": {
+          "n": 275,
+          "share": 0.0525
+        },
+        "inter/7+": {
+          "n": 469,
+          "share": 0.0895
+        },
+        "intra/1-2": {
+          "n": 3123,
+          "share": 0.5957
+        },
+        "intra/3-6": {
+          "n": 876,
+          "share": 0.1671
+        },
+        "intra/7+": {
+          "n": 430,
+          "share": 0.082
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 44,
+          "share": 0.0073
+        },
+        "inter/3-6": {
+          "n": 418,
+          "share": 0.0693
+        },
+        "inter/7+": {
+          "n": 982,
+          "share": 0.1627
+        },
+        "intra/1-2": {
+          "n": 1886,
+          "share": 0.3126
+        },
+        "intra/3-6": {
+          "n": 1756,
+          "share": 0.291
+        },
+        "intra/7+": {
+          "n": 948,
+          "share": 0.1571
+        }
+      }
+    },
+    "Chinese–English": {
+      "positions": 107987,
+      "hits": 4951,
+      "false_alarms": 2935,
+      "misses": 3040,
+      "precision": 0.6278,
+      "recall": 0.6196,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 103,
+          "share": 0.0351
+        },
+        "early": {
+          "n": 962,
+          "share": 0.3278
+        },
+        "late": {
+          "n": 237,
+          "share": 0.0807
+        },
+        "other": {
+          "n": 1633,
+          "share": 0.5564
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 9,
+          "share": 0.003
+        },
+        "inter/3-6": {
+          "n": 27,
+          "share": 0.0089
+        },
+        "inter/7+": {
+          "n": 372,
+          "share": 0.1224
+        },
+        "intra/1-2": {
+          "n": 1390,
+          "share": 0.4572
+        },
+        "intra/3-6": {
+          "n": 681,
+          "share": 0.224
+        },
+        "intra/7+": {
+          "n": 561,
+          "share": 0.1845
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 11,
+          "share": 0.0022
+        },
+        "inter/3-6": {
+          "n": 116,
+          "share": 0.0234
+        },
+        "inter/7+": {
+          "n": 1691,
+          "share": 0.3415
+        },
+        "intra/1-2": {
+          "n": 1327,
+          "share": 0.268
+        },
+        "intra/3-6": {
+          "n": 884,
+          "share": 0.1785
+        },
+        "intra/7+": {
+          "n": 922,
+          "share": 0.1862
+        }
+      }
+    },
+    "Filipino–English": {
+      "positions": 90432,
+      "hits": 11956,
+      "false_alarms": 12610,
+      "misses": 4519,
+      "precision": 0.4867,
+      "recall": 0.7257,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 578,
+          "share": 0.0458
+        },
+        "early": {
+          "n": 5108,
+          "share": 0.4051
+        },
+        "late": {
+          "n": 2632,
+          "share": 0.2087
+        },
+        "other": {
+          "n": 4292,
+          "share": 0.3404
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 46,
+          "share": 0.0102
+        },
+        "inter/3-6": {
+          "n": 89,
+          "share": 0.0197
+        },
+        "inter/7+": {
+          "n": 167,
+          "share": 0.037
+        },
+        "intra/1-2": {
+          "n": 2423,
+          "share": 0.5362
+        },
+        "intra/3-6": {
+          "n": 1174,
+          "share": 0.2598
+        },
+        "intra/7+": {
+          "n": 601,
+          "share": 0.133
+        },
+        "intra/length unknown": {
+          "n": 19,
+          "share": 0.0042
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 68,
+          "share": 0.0057
+        },
+        "inter/3-6": {
+          "n": 165,
+          "share": 0.0138
+        },
+        "inter/7+": {
+          "n": 642,
+          "share": 0.0537
+        },
+        "intra/1-2": {
+          "n": 6655,
+          "share": 0.5566
+        },
+        "intra/3-6": {
+          "n": 2852,
+          "share": 0.2385
+        },
+        "intra/7+": {
+          "n": 1498,
+          "share": 0.1253
+        },
+        "intra/length unknown": {
+          "n": 76,
+          "share": 0.0064
+        }
+      }
+    },
+    "French–English": {
+      "positions": 81245,
+      "hits": 3648,
+      "false_alarms": 2896,
+      "misses": 2086,
+      "precision": 0.5575,
+      "recall": 0.6362,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 96,
+          "share": 0.0331
+        },
+        "early": {
+          "n": 921,
+          "share": 0.318
+        },
+        "late": {
+          "n": 164,
+          "share": 0.0566
+        },
+        "other": {
+          "n": 1715,
+          "share": 0.5922
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 16,
+          "share": 0.0077
+        },
+        "inter/3-6": {
+          "n": 64,
+          "share": 0.0307
+        },
+        "inter/7+": {
+          "n": 179,
+          "share": 0.0858
+        },
+        "intra/1-2": {
+          "n": 699,
+          "share": 0.3351
+        },
+        "intra/3-6": {
+          "n": 589,
+          "share": 0.2824
+        },
+        "intra/7+": {
+          "n": 534,
+          "share": 0.256
+        },
+        "intra/length unknown": {
+          "n": 5,
+          "share": 0.0024
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 40,
+          "share": 0.011
+        },
+        "inter/3-6": {
+          "n": 190,
+          "share": 0.0521
+        },
+        "inter/7+": {
+          "n": 1220,
+          "share": 0.3344
+        },
+        "intra/1-2": {
+          "n": 1183,
+          "share": 0.3243
+        },
+        "intra/3-6": {
+          "n": 526,
+          "share": 0.1442
+        },
+        "intra/7+": {
+          "n": 488,
+          "share": 0.1338
+        },
+        "intra/length unknown": {
+          "n": 1,
+          "share": 0.0003
+        }
+      }
+    },
+    "German–English": {
+      "positions": 64552,
+      "hits": 3340,
+      "false_alarms": 1586,
+      "misses": 1507,
+      "precision": 0.678,
+      "recall": 0.6891,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 76,
+          "share": 0.0479
+        },
+        "early": {
+          "n": 402,
+          "share": 0.2535
+        },
+        "late": {
+          "n": 96,
+          "share": 0.0605
+        },
+        "other": {
+          "n": 1012,
+          "share": 0.6381
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 13,
+          "share": 0.0086
+        },
+        "inter/3-6": {
+          "n": 40,
+          "share": 0.0265
+        },
+        "inter/7+": {
+          "n": 117,
+          "share": 0.0776
+        },
+        "intra/1-2": {
+          "n": 602,
+          "share": 0.3995
+        },
+        "intra/3-6": {
+          "n": 408,
+          "share": 0.2707
+        },
+        "intra/7+": {
+          "n": 327,
+          "share": 0.217
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 22,
+          "share": 0.0066
+        },
+        "inter/3-6": {
+          "n": 230,
+          "share": 0.0689
+        },
+        "inter/7+": {
+          "n": 1148,
+          "share": 0.3437
+        },
+        "intra/1-2": {
+          "n": 1075,
+          "share": 0.3219
+        },
+        "intra/3-6": {
+          "n": 456,
+          "share": 0.1365
+        },
+        "intra/7+": {
+          "n": 407,
+          "share": 0.1219
+        },
+        "intra/length unknown": {
+          "n": 2,
+          "share": 0.0006
+        }
+      }
+    },
+    "German–French": {
+      "positions": 76357,
+      "hits": 3722,
+      "false_alarms": 1580,
+      "misses": 2053,
+      "precision": 0.702,
+      "recall": 0.6445,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 33,
+          "share": 0.0209
+        },
+        "early": {
+          "n": 477,
+          "share": 0.3019
+        },
+        "late": {
+          "n": 53,
+          "share": 0.0335
+        },
+        "other": {
+          "n": 1017,
+          "share": 0.6437
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 19,
+          "share": 0.0093
+        },
+        "inter/3-6": {
+          "n": 55,
+          "share": 0.0268
+        },
+        "inter/7+": {
+          "n": 120,
+          "share": 0.0585
+        },
+        "intra/1-2": {
+          "n": 667,
+          "share": 0.3249
+        },
+        "intra/3-6": {
+          "n": 707,
+          "share": 0.3444
+        },
+        "intra/7+": {
+          "n": 482,
+          "share": 0.2348
+        },
+        "intra/length unknown": {
+          "n": 3,
+          "share": 0.0015
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 25,
+          "share": 0.0067
+        },
+        "inter/3-6": {
+          "n": 250,
+          "share": 0.0672
+        },
+        "inter/7+": {
+          "n": 1202,
+          "share": 0.3229
+        },
+        "inter/length unknown": {
+          "n": 4,
+          "share": 0.0011
+        },
+        "intra/1-2": {
+          "n": 1063,
+          "share": 0.2856
+        },
+        "intra/3-6": {
+          "n": 528,
+          "share": 0.1419
+        },
+        "intra/7+": {
+          "n": 647,
+          "share": 0.1738
+        },
+        "intra/length unknown": {
+          "n": 3,
+          "share": 0.0008
+        }
+      }
+    },
+    "Hindi–English": {
+      "positions": 89414,
+      "hits": 18678,
+      "false_alarms": 9475,
+      "misses": 4414,
+      "precision": 0.6634,
+      "recall": 0.8089,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 76,
+          "share": 0.008
+        },
+        "early": {
+          "n": 6030,
+          "share": 0.6364
+        },
+        "late": {
+          "n": 1660,
+          "share": 0.1752
+        },
+        "other": {
+          "n": 1709,
+          "share": 0.1804
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 33,
+          "share": 0.0075
+        },
+        "inter/3-6": {
+          "n": 24,
+          "share": 0.0054
+        },
+        "inter/7+": {
+          "n": 79,
+          "share": 0.0179
+        },
+        "intra/1-2": {
+          "n": 3306,
+          "share": 0.749
+        },
+        "intra/3-6": {
+          "n": 622,
+          "share": 0.1409
+        },
+        "intra/7+": {
+          "n": 350,
+          "share": 0.0793
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 36,
+          "share": 0.0019
+        },
+        "inter/3-6": {
+          "n": 127,
+          "share": 0.0068
+        },
+        "inter/7+": {
+          "n": 737,
+          "share": 0.0395
+        },
+        "intra/1-2": {
+          "n": 11985,
+          "share": 0.6417
+        },
+        "intra/3-6": {
+          "n": 4161,
+          "share": 0.2228
+        },
+        "intra/7+": {
+          "n": 1632,
+          "share": 0.0874
+        }
+      }
+    },
+    "Italian–English": {
+      "positions": 80254,
+      "hits": 3427,
+      "false_alarms": 3113,
+      "misses": 2287,
+      "precision": 0.524,
+      "recall": 0.5998,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 75,
+          "share": 0.0241
+        },
+        "early": {
+          "n": 931,
+          "share": 0.2991
+        },
+        "late": {
+          "n": 141,
+          "share": 0.0453
+        },
+        "other": {
+          "n": 1966,
+          "share": 0.6315
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 20,
+          "share": 0.0087
+        },
+        "inter/3-6": {
+          "n": 62,
+          "share": 0.0271
+        },
+        "inter/7+": {
+          "n": 191,
+          "share": 0.0835
+        },
+        "intra/1-2": {
+          "n": 813,
+          "share": 0.3555
+        },
+        "intra/3-6": {
+          "n": 614,
+          "share": 0.2685
+        },
+        "intra/7+": {
+          "n": 581,
+          "share": 0.254
+        },
+        "intra/length unknown": {
+          "n": 6,
+          "share": 0.0026
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 41,
+          "share": 0.012
+        },
+        "inter/3-6": {
+          "n": 152,
+          "share": 0.0444
+        },
+        "inter/7+": {
+          "n": 1096,
+          "share": 0.3198
+        },
+        "intra/1-2": {
+          "n": 1101,
+          "share": 0.3213
+        },
+        "intra/3-6": {
+          "n": 500,
+          "share": 0.1459
+        },
+        "intra/7+": {
+          "n": 535,
+          "share": 0.1561
+        },
+        "intra/length unknown": {
+          "n": 2,
+          "share": 0.0006
+        }
+      }
+    },
+    "Japanese–English": {
+      "positions": 72723,
+      "hits": 5686,
+      "false_alarms": 1254,
+      "misses": 2020,
+      "precision": 0.8193,
+      "recall": 0.7379,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 142,
+          "share": 0.1132
+        },
+        "early": {
+          "n": 596,
+          "share": 0.4753
+        },
+        "late": {
+          "n": 73,
+          "share": 0.0582
+        },
+        "other": {
+          "n": 443,
+          "share": 0.3533
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 22,
+          "share": 0.0109
+        },
+        "inter/3-6": {
+          "n": 67,
+          "share": 0.0332
+        },
+        "inter/7+": {
+          "n": 118,
+          "share": 0.0584
+        },
+        "intra/1-2": {
+          "n": 1189,
+          "share": 0.5886
+        },
+        "intra/3-6": {
+          "n": 359,
+          "share": 0.1777
+        },
+        "intra/7+": {
+          "n": 265,
+          "share": 0.1312
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 71,
+          "share": 0.0125
+        },
+        "inter/3-6": {
+          "n": 193,
+          "share": 0.0339
+        },
+        "inter/7+": {
+          "n": 2117,
+          "share": 0.3723
+        },
+        "intra/1-2": {
+          "n": 1672,
+          "share": 0.2941
+        },
+        "intra/3-6": {
+          "n": 1033,
+          "share": 0.1817
+        },
+        "intra/7+": {
+          "n": 600,
+          "share": 0.1055
+        }
+      }
+    },
+    "Korean–English": {
+      "positions": 71198,
+      "hits": 5881,
+      "false_alarms": 889,
+      "misses": 1764,
+      "precision": 0.8687,
+      "recall": 0.7693,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 149,
+          "share": 0.1676
+        },
+        "early": {
+          "n": 378,
+          "share": 0.4252
+        },
+        "late": {
+          "n": 72,
+          "share": 0.081
+        },
+        "other": {
+          "n": 290,
+          "share": 0.3262
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 23,
+          "share": 0.013
+        },
+        "inter/3-6": {
+          "n": 37,
+          "share": 0.021
+        },
+        "inter/7+": {
+          "n": 49,
+          "share": 0.0278
+        },
+        "intra/1-2": {
+          "n": 1122,
+          "share": 0.6361
+        },
+        "intra/3-6": {
+          "n": 335,
+          "share": 0.1899
+        },
+        "intra/7+": {
+          "n": 198,
+          "share": 0.1122
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 74,
+          "share": 0.0126
+        },
+        "inter/3-6": {
+          "n": 287,
+          "share": 0.0488
+        },
+        "inter/7+": {
+          "n": 1920,
+          "share": 0.3265
+        },
+        "intra/1-2": {
+          "n": 1787,
+          "share": 0.3039
+        },
+        "intra/3-6": {
+          "n": 1043,
+          "share": 0.1774
+        },
+        "intra/7+": {
+          "n": 770,
+          "share": 0.1309
+        }
+      }
+    },
+    "Malay–English": {
+      "positions": 83526,
+      "hits": 5518,
+      "false_alarms": 5360,
+      "misses": 4391,
+      "precision": 0.5073,
+      "recall": 0.5569,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 176,
+          "share": 0.0328
+        },
+        "early": {
+          "n": 1918,
+          "share": 0.3578
+        },
+        "late": {
+          "n": 983,
+          "share": 0.1834
+        },
+        "other": {
+          "n": 2283,
+          "share": 0.4259
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 28,
+          "share": 0.0064
+        },
+        "inter/3-6": {
+          "n": 73,
+          "share": 0.0166
+        },
+        "inter/7+": {
+          "n": 227,
+          "share": 0.0517
+        },
+        "intra/1-2": {
+          "n": 2518,
+          "share": 0.5734
+        },
+        "intra/3-6": {
+          "n": 917,
+          "share": 0.2088
+        },
+        "intra/7+": {
+          "n": 607,
+          "share": 0.1382
+        },
+        "intra/length unknown": {
+          "n": 21,
+          "share": 0.0048
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 78,
+          "share": 0.0141
+        },
+        "inter/3-6": {
+          "n": 191,
+          "share": 0.0346
+        },
+        "inter/7+": {
+          "n": 1102,
+          "share": 0.1997
+        },
+        "inter/length unknown": {
+          "n": 1,
+          "share": 0.0002
+        },
+        "intra/1-2": {
+          "n": 2175,
+          "share": 0.3942
+        },
+        "intra/3-6": {
+          "n": 1233,
+          "share": 0.2235
+        },
+        "intra/7+": {
+          "n": 724,
+          "share": 0.1312
+        },
+        "intra/length unknown": {
+          "n": 14,
+          "share": 0.0025
+        }
+      }
+    },
+    "Russian–English": {
+      "positions": 68795,
+      "hits": 3794,
+      "false_alarms": 2773,
+      "misses": 2616,
+      "precision": 0.5777,
+      "recall": 0.5919,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 52,
+          "share": 0.0188
+        },
+        "early": {
+          "n": 965,
+          "share": 0.348
+        },
+        "late": {
+          "n": 270,
+          "share": 0.0974
+        },
+        "other": {
+          "n": 1486,
+          "share": 0.5359
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 12,
+          "share": 0.0046
+        },
+        "inter/3-6": {
+          "n": 23,
+          "share": 0.0088
+        },
+        "inter/7+": {
+          "n": 157,
+          "share": 0.06
+        },
+        "intra/1-2": {
+          "n": 1227,
+          "share": 0.469
+        },
+        "intra/3-6": {
+          "n": 758,
+          "share": 0.2898
+        },
+        "intra/7+": {
+          "n": 439,
+          "share": 0.1678
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 31,
+          "share": 0.0082
+        },
+        "inter/3-6": {
+          "n": 92,
+          "share": 0.0242
+        },
+        "inter/7+": {
+          "n": 956,
+          "share": 0.252
+        },
+        "intra/1-2": {
+          "n": 1343,
+          "share": 0.354
+        },
+        "intra/3-6": {
+          "n": 820,
+          "share": 0.2161
+        },
+        "intra/7+": {
+          "n": 552,
+          "share": 0.1455
+        }
+      }
+    },
+    "Spanish–English": {
+      "positions": 83345,
+      "hits": 4220,
+      "false_alarms": 4078,
+      "misses": 2201,
+      "precision": 0.5086,
+      "recall": 0.6572,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 131,
+          "share": 0.0321
+        },
+        "early": {
+          "n": 1161,
+          "share": 0.2847
+        },
+        "late": {
+          "n": 236,
+          "share": 0.0579
+        },
+        "other": {
+          "n": 2550,
+          "share": 0.6253
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 14,
+          "share": 0.0064
+        },
+        "inter/3-6": {
+          "n": 39,
+          "share": 0.0177
+        },
+        "inter/7+": {
+          "n": 124,
+          "share": 0.0563
+        },
+        "intra/1-2": {
+          "n": 851,
+          "share": 0.3866
+        },
+        "intra/3-6": {
+          "n": 607,
+          "share": 0.2758
+        },
+        "intra/7+": {
+          "n": 561,
+          "share": 0.2549
+        },
+        "intra/length unknown": {
+          "n": 5,
+          "share": 0.0023
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 44,
+          "share": 0.0104
+        },
+        "inter/3-6": {
+          "n": 208,
+          "share": 0.0493
+        },
+        "inter/7+": {
+          "n": 1189,
+          "share": 0.2818
+        },
+        "intra/1-2": {
+          "n": 1343,
+          "share": 0.3182
+        },
+        "intra/3-6": {
+          "n": 753,
+          "share": 0.1784
+        },
+        "intra/7+": {
+          "n": 680,
+          "share": 0.1611
+        },
+        "intra/length unknown": {
+          "n": 3,
+          "share": 0.0007
+        }
+      }
+    },
+    "Vietnamese–English": {
+      "positions": 91679,
+      "hits": 5071,
+      "false_alarms": 4609,
+      "misses": 3370,
+      "precision": 0.5239,
+      "recall": 0.6008,
+      "false_alarm_kinds": {
+        "boundary": {
+          "n": 119,
+          "share": 0.0258
+        },
+        "early": {
+          "n": 1752,
+          "share": 0.3801
+        },
+        "late": {
+          "n": 519,
+          "share": 0.1126
+        },
+        "other": {
+          "n": 2219,
+          "share": 0.4814
+        }
+      },
+      "miss_kinds": {
+        "inter/1-2": {
+          "n": 31,
+          "share": 0.0092
+        },
+        "inter/3-6": {
+          "n": 58,
+          "share": 0.0172
+        },
+        "inter/7+": {
+          "n": 256,
+          "share": 0.076
+        },
+        "inter/length unknown": {
+          "n": 2,
+          "share": 0.0006
+        },
+        "intra/1-2": {
+          "n": 1750,
+          "share": 0.5193
+        },
+        "intra/3-6": {
+          "n": 732,
+          "share": 0.2172
+        },
+        "intra/7+": {
+          "n": 536,
+          "share": 0.1591
+        },
+        "intra/length unknown": {
+          "n": 5,
+          "share": 0.0015
+        }
+      },
+      "hit_kinds": {
+        "inter/1-2": {
+          "n": 29,
+          "share": 0.0057
+        },
+        "inter/3-6": {
+          "n": 163,
+          "share": 0.0321
+        },
+        "inter/7+": {
+          "n": 1158,
+          "share": 0.2284
+        },
+        "intra/1-2": {
+          "n": 1852,
+          "share": 0.3652
+        },
+        "intra/3-6": {
+          "n": 1027,
+          "share": 0.2025
+        },
+        "intra/7+": {
+          "n": 835,
+          "share": 0.1647
+        },
+        "intra/length unknown": {
+          "n": 7,
+          "share": 0.0014
+        }
+      }
+    }
+  },
+  "kinds_help": "  python analyze_errors.py --run runs/xlmr_l1-0.5_final                       # counts -> runs/.../error_analysis.json\n  python analyze_errors.py --run runs/xlmr_l1-0.5_final --examples 5 --pairs \"Spanish–English\"   # + examples"
+}

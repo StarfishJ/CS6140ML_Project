@@ -1,0 +1,1264 @@
+{
+  "setup": {
+    "backbone": "xlm-roberta-base",
+    "causal_mode": "decoder",
+    "causal_check_max_abs_diff": 6.824639058322646e-07,
+    "train_rows_per_pair": 100000,
+    "eval_rows_per_pair": "all",
+    "weighting": "fixed",
+    "lam_sw": 0.0,
+    "lam_dur": 1.0,
+    "final_weights": [
+      0.0,
+      1.0
+    ],
+    "sw_pos_weight": 1.0,
+    "best_step": 34000,
+    "total_steps": 34834,
+    "seed": 42,
+    "select": "duration"
+  },
+  "summary": {
+    "pairs": 15,
+    "f1_mean": 0.1904,
+    "universality_sd_f1": 0.073,
+    "gain_mean": 0.0015,
+    "universality_sd_gain": 0.0015,
+    "duration_accuracy_mean": 0.5829,
+    "duration_balanced_accuracy_mean": 0.5302,
+    "joint_hit_rate_mean": 0.5743,
+    "duration_pairs": 15,
+    "duration_skipped_pairs": [],
+    "duration_switches": 133715,
+    "duration_bin_counts": [
+      61787,
+      32160,
+      39768
+    ],
+    "duration_accuracy_micro": 0.6,
+    "joint_hit_rate_micro": 0.5905
+  },
+  "test_losses": {
+    "l_sw": 0.7169661994906404,
+    "l_dur": 0.8629498512621517
+  },
+  "pair_results": {
+    "Arabic–English": {
+      "positions": 71171,
+      "switch_rate": 0.0907,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.0939,
+        "recall": 0.9916,
+        "f1": 0.1715
+      },
+      "always_switch_f1": 0.1664,
+      "gain": 0.0051,
+      "duration": {
+        "n": 6457,
+        "correct": 3739,
+        "accuracy": 0.5791,
+        "balanced_accuracy": 0.5429,
+        "bin_counts": [
+          2690,
+          1494,
+          2273
+        ],
+        "recall_by_bin": [
+          0.6855,
+          0.3193,
+          0.6238
+        ],
+        "joint_hits": 3705,
+        "joint_hit_rate": 0.5738
+      }
+    },
+    "Hindi–English": {
+      "positions": 89414,
+      "switch_rate": 0.2583,
+      "threshold": 0.01,
+      "switch": {
+        "precision": 0.2583,
+        "recall": 1.0,
+        "f1": 0.4105
+      },
+      "always_switch_f1": 0.4105,
+      "gain": -0.0,
+      "duration": {
+        "n": 23092,
+        "correct": 15897,
+        "accuracy": 0.6884,
+        "balanced_accuracy": 0.5011,
+        "bin_counts": [
+          15360,
+          4934,
+          2798
+        ],
+        "recall_by_bin": [
+          0.9159,
+          0.0867,
+          0.5007
+        ],
+        "joint_hits": 15897,
+        "joint_hit_rate": 0.6884
+      }
+    },
+    "Korean–English": {
+      "positions": 71198,
+      "switch_rate": 0.1074,
+      "threshold": 0.01,
+      "switch": {
+        "precision": 0.1074,
+        "recall": 1.0,
+        "f1": 0.1939
+      },
+      "always_switch_f1": 0.1939,
+      "gain": -0.0,
+      "duration": {
+        "n": 7645,
+        "correct": 4600,
+        "accuracy": 0.6017,
+        "balanced_accuracy": 0.5798,
+        "bin_counts": [
+          3006,
+          1702,
+          2937
+        ],
+        "recall_by_bin": [
+          0.5832,
+          0.4448,
+          0.7116
+        ],
+        "joint_hits": 4600,
+        "joint_hit_rate": 0.6017
+      }
+    },
+    "Russian–English": {
+      "positions": 68795,
+      "switch_rate": 0.0932,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.0957,
+        "recall": 0.998,
+        "f1": 0.1746
+      },
+      "always_switch_f1": 0.1705,
+      "gain": 0.0041,
+      "duration": {
+        "n": 6410,
+        "correct": 3690,
+        "accuracy": 0.5757,
+        "balanced_accuracy": 0.5558,
+        "bin_counts": [
+          2613,
+          1693,
+          2104
+        ],
+        "recall_by_bin": [
+          0.6793,
+          0.3987,
+          0.5894
+        ],
+        "joint_hits": 3683,
+        "joint_hit_rate": 0.5746
+      }
+    },
+    "Chinese–English": {
+      "positions": 107987,
+      "switch_rate": 0.074,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.0743,
+        "recall": 0.9934,
+        "f1": 0.1382
+      },
+      "always_switch_f1": 0.1378,
+      "gain": 0.0004,
+      "duration": {
+        "n": 7991,
+        "correct": 4638,
+        "accuracy": 0.5804,
+        "balanced_accuracy": 0.5301,
+        "bin_counts": [
+          2737,
+          1708,
+          3546
+        ],
+        "recall_by_bin": [
+          0.5539,
+          0.3009,
+          0.7355
+        ],
+        "joint_hits": 4589,
+        "joint_hit_rate": 0.5743
+      }
+    },
+    "Cantonese–English": {
+      "positions": 109528,
+      "switch_rate": 0.103,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.1045,
+        "recall": 0.9677,
+        "f1": 0.1887
+      },
+      "always_switch_f1": 0.1867,
+      "gain": 0.002,
+      "duration": {
+        "n": 11277,
+        "correct": 6951,
+        "accuracy": 0.6164,
+        "balanced_accuracy": 0.5855,
+        "bin_counts": [
+          5123,
+          3325,
+          2829
+        ],
+        "recall_by_bin": [
+          0.7703,
+          0.4337,
+          0.5525
+        ],
+        "joint_hits": 6629,
+        "joint_hit_rate": 0.5878
+      }
+    },
+    "Japanese–English": {
+      "positions": 72723,
+      "switch_rate": 0.106,
+      "threshold": 0.01,
+      "switch": {
+        "precision": 0.106,
+        "recall": 1.0,
+        "f1": 0.1916
+      },
+      "always_switch_f1": 0.1916,
+      "gain": -0.0,
+      "duration": {
+        "n": 7706,
+        "correct": 5058,
+        "accuracy": 0.6564,
+        "balanced_accuracy": 0.6274,
+        "bin_counts": [
+          2954,
+          1652,
+          3100
+        ],
+        "recall_by_bin": [
+          0.6432,
+          0.4715,
+          0.7674
+        ],
+        "joint_hits": 5058,
+        "joint_hit_rate": 0.6564
+      }
+    },
+    "Spanish–English": {
+      "positions": 83345,
+      "switch_rate": 0.077,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.0776,
+        "recall": 0.9989,
+        "f1": 0.1441
+      },
+      "always_switch_f1": 0.1431,
+      "gain": 0.001,
+      "duration": {
+        "n": 6413,
+        "correct": 3611,
+        "accuracy": 0.5631,
+        "balanced_accuracy": 0.533,
+        "bin_counts": [
+          2252,
+          1607,
+          2554
+        ],
+        "recall_by_bin": [
+          0.6434,
+          0.2943,
+          0.6613
+        ],
+        "joint_hits": 3605,
+        "joint_hit_rate": 0.5621
+      }
+    },
+    "French–English": {
+      "positions": 81245,
+      "switch_rate": 0.0706,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.0714,
+        "recall": 0.9993,
+        "f1": 0.1332
+      },
+      "always_switch_f1": 0.1318,
+      "gain": 0.0014,
+      "duration": {
+        "n": 5728,
+        "correct": 3128,
+        "accuracy": 0.5461,
+        "balanced_accuracy": 0.5035,
+        "bin_counts": [
+          1938,
+          1369,
+          2421
+        ],
+        "recall_by_bin": [
+          0.6109,
+          0.2221,
+          0.6774
+        ],
+        "joint_hits": 3124,
+        "joint_hit_rate": 0.5454
+      }
+    },
+    "German–English": {
+      "positions": 64552,
+      "switch_rate": 0.0751,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.0759,
+        "recall": 0.9996,
+        "f1": 0.141
+      },
+      "always_switch_f1": 0.1397,
+      "gain": 0.0013,
+      "duration": {
+        "n": 4845,
+        "correct": 2628,
+        "accuracy": 0.5424,
+        "balanced_accuracy": 0.495,
+        "bin_counts": [
+          1712,
+          1134,
+          1999
+        ],
+        "recall_by_bin": [
+          0.6075,
+          0.1922,
+          0.6853
+        ],
+        "joint_hits": 2626,
+        "joint_hit_rate": 0.542
+      }
+    },
+    "Italian–English": {
+      "positions": 80254,
+      "switch_rate": 0.0712,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.0717,
+        "recall": 0.9995,
+        "f1": 0.1338
+      },
+      "always_switch_f1": 0.1329,
+      "gain": 0.0009,
+      "duration": {
+        "n": 5706,
+        "correct": 3067,
+        "accuracy": 0.5375,
+        "balanced_accuracy": 0.4944,
+        "bin_counts": [
+          1975,
+          1328,
+          2403
+        ],
+        "recall_by_bin": [
+          0.5858,
+          0.2289,
+          0.6683
+        ],
+        "joint_hits": 3064,
+        "joint_hit_rate": 0.537
+      }
+    },
+    "Malay–English": {
+      "positions": 83526,
+      "switch_rate": 0.1186,
+      "threshold": 0.51,
+      "switch": {
+        "precision": 0.1212,
+        "recall": 0.8815,
+        "f1": 0.2131
+      },
+      "always_switch_f1": 0.2121,
+      "gain": 0.001,
+      "duration": {
+        "n": 9873,
+        "correct": 5685,
+        "accuracy": 0.5758,
+        "balanced_accuracy": 0.5194,
+        "bin_counts": [
+          4799,
+          2414,
+          2660
+        ],
+        "recall_by_bin": [
+          0.7522,
+          0.2813,
+          0.5248
+        ],
+        "joint_hits": 4853,
+        "joint_hit_rate": 0.4915
+      }
+    },
+    "Filipino–English": {
+      "positions": 90432,
+      "switch_rate": 0.1822,
+      "threshold": 0.01,
+      "switch": {
+        "precision": 0.1822,
+        "recall": 1.0,
+        "f1": 0.3082
+      },
+      "always_switch_f1": 0.3082,
+      "gain": -0.0,
+      "duration": {
+        "n": 16380,
+        "correct": 9763,
+        "accuracy": 0.596,
+        "balanced_accuracy": 0.4694,
+        "bin_counts": [
+          9192,
+          4280,
+          2908
+        ],
+        "recall_by_bin": [
+          0.8763,
+          0.1175,
+          0.4144
+        ],
+        "joint_hits": 9763,
+        "joint_hit_rate": 0.596
+      }
+    },
+    "Vietnamese–English": {
+      "positions": 91679,
+      "switch_rate": 0.0921,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.094,
+        "recall": 0.9993,
+        "f1": 0.1718
+      },
+      "always_switch_f1": 0.1686,
+      "gain": 0.0032,
+      "duration": {
+        "n": 8427,
+        "correct": 4797,
+        "accuracy": 0.5692,
+        "balanced_accuracy": 0.5292,
+        "bin_counts": [
+          3662,
+          1980,
+          2785
+        ],
+        "recall_by_bin": [
+          0.7133,
+          0.3106,
+          0.5637
+        ],
+        "joint_hits": 4792,
+        "joint_hit_rate": 0.5686
+      }
+    },
+    "German–French": {
+      "positions": 76357,
+      "switch_rate": 0.0756,
+      "threshold": 0.5,
+      "switch": {
+        "precision": 0.0765,
+        "recall": 0.999,
+        "f1": 0.1421
+      },
+      "always_switch_f1": 0.1406,
+      "gain": 0.0015,
+      "duration": {
+        "n": 5765,
+        "correct": 2971,
+        "accuracy": 0.5154,
+        "balanced_accuracy": 0.486,
+        "bin_counts": [
+          1774,
+          1540,
+          2451
+        ],
+        "recall_by_bin": [
+          0.5716,
+          0.2364,
+          0.6499
+        ],
+        "joint_hits": 2967,
+        "joint_hit_rate": 0.5147
+      }
+    }
+  },
+  "switch_types": {
+    "boundary": {
+      "groups": {
+        "intra-sentential": {
+          "positions": 1211010,
+          "switches": 108151,
+          "switch_rate": 0.0893,
+          "pairs": 15,
+          "switch_recall": 0.9889,
+          "accuracy": 0.1079,
+          "f1": 0.1581,
+          "sd_f1": 0.0808,
+          "duration_accuracy": 0.5533,
+          "duration_pairs": 15,
+          "per_pair": {
+            "Arabic–English": {
+              "positions": 69755,
+              "switches": 5191,
+              "switch_recall": 0.9906,
+              "accuracy": 0.1155,
+              "precision": 0.077,
+              "f1": 0.1429,
+              "duration_accuracy": 0.5334
+            },
+            "Hindi–English": {
+              "positions": 88186,
+              "switches": 22056,
+              "switch_recall": 1.0,
+              "accuracy": 0.2501,
+              "precision": 0.2501,
+              "f1": 0.4001,
+              "duration_accuracy": 0.6977
+            },
+            "Korean–English": {
+              "positions": 68575,
+              "switches": 5255,
+              "switch_recall": 1.0,
+              "accuracy": 0.0766,
+              "precision": 0.0766,
+              "f1": 0.1424,
+              "duration_accuracy": 0.5631
+            },
+            "Russian–English": {
+              "positions": 67335,
+              "switches": 5139,
+              "switch_recall": 0.9975,
+              "accuracy": 0.1046,
+              "precision": 0.0784,
+              "f1": 0.1453,
+              "duration_accuracy": 0.5478
+            },
+            "Chinese–English": {
+              "positions": 105319,
+              "switches": 5765,
+              "switch_recall": 0.9912,
+              "accuracy": 0.0641,
+              "precision": 0.0548,
+              "f1": 0.1039,
+              "duration_accuracy": 0.4878
+            },
+            "Cantonese–English": {
+              "positions": 106417,
+              "switches": 9019,
+              "switch_recall": 0.9607,
+              "accuracy": 0.1255,
+              "precision": 0.0855,
+              "f1": 0.157,
+              "duration_accuracy": 0.6279
+            },
+            "Japanese–English": {
+              "positions": 69842,
+              "switches": 5118,
+              "switch_recall": 1.0,
+              "accuracy": 0.0733,
+              "precision": 0.0733,
+              "f1": 0.1366,
+              "duration_accuracy": 0.6186
+            },
+            "Spanish–English": {
+              "positions": 81333,
+              "switches": 4803,
+              "switch_recall": 0.9985,
+              "accuracy": 0.0677,
+              "precision": 0.0595,
+              "f1": 0.1123,
+              "duration_accuracy": 0.5283
+            },
+            "French–English": {
+              "positions": 79287,
+              "switches": 4025,
+              "switch_recall": 0.9995,
+              "accuracy": 0.0628,
+              "precision": 0.0514,
+              "f1": 0.0977,
+              "duration_accuracy": 0.5051
+            },
+            "German–English": {
+              "positions": 62763,
+              "switches": 3277,
+              "switch_recall": 0.9997,
+              "accuracy": 0.063,
+              "precision": 0.0528,
+              "f1": 0.1002,
+              "duration_accuracy": 0.5111
+            },
+            "Italian–English": {
+              "positions": 78461,
+              "switches": 4152,
+              "switch_recall": 0.9993,
+              "accuracy": 0.0605,
+              "precision": 0.0533,
+              "f1": 0.1012,
+              "duration_accuracy": 0.4855
+            },
+            "Malay–English": {
+              "positions": 81454,
+              "switches": 8209,
+              "switch_recall": 0.8993,
+              "accuracy": 0.2163,
+              "precision": 0.1049,
+              "f1": 0.1878,
+              "duration_accuracy": 0.567
+            },
+            "Filipino–English": {
+              "positions": 88103,
+              "switches": 15298,
+              "switch_recall": 1.0,
+              "accuracy": 0.1736,
+              "precision": 0.1736,
+              "f1": 0.2959,
+              "duration_accuracy": 0.5985
+            },
+            "Vietnamese–English": {
+              "positions": 89675,
+              "switches": 6744,
+              "switch_recall": 0.9991,
+              "accuracy": 0.0967,
+              "precision": 0.0768,
+              "f1": 0.1426,
+              "duration_accuracy": 0.5496
+            },
+            "German–French": {
+              "positions": 74505,
+              "switches": 4100,
+              "switch_recall": 0.9985,
+              "accuracy": 0.0675,
+              "precision": 0.0557,
+              "f1": 0.1054,
+              "duration_accuracy": 0.4775
+            }
+          }
+        },
+        "inter-sentential": {
+          "positions": 31196,
+          "switches": 25743,
+          "switch_rate": 0.8252,
+          "pairs": 15,
+          "switch_recall": 0.9857,
+          "accuracy": 0.8233,
+          "f1": 0.8984,
+          "sd_f1": 0.0726,
+          "duration_accuracy": 0.6522,
+          "duration_pairs": 15,
+          "per_pair": {
+            "Arabic–English": {
+              "positions": 1416,
+              "switches": 1266,
+              "switch_recall": 0.9961,
+              "accuracy": 0.8912,
+              "precision": 0.8943,
+              "f1": 0.9425,
+              "duration_accuracy": 0.7662
+            },
+            "Hindi–English": {
+              "positions": 1228,
+              "switches": 1036,
+              "switch_recall": 1.0,
+              "accuracy": 0.8436,
+              "precision": 0.8436,
+              "f1": 0.9152,
+              "duration_accuracy": 0.4913
+            },
+            "Korean–English": {
+              "positions": 2623,
+              "switches": 2390,
+              "switch_recall": 1.0,
+              "accuracy": 0.9112,
+              "precision": 0.9112,
+              "f1": 0.9535,
+              "duration_accuracy": 0.6866
+            },
+            "Russian–English": {
+              "positions": 1460,
+              "switches": 1271,
+              "switch_recall": 1.0,
+              "accuracy": 0.8705,
+              "precision": 0.8705,
+              "f1": 0.9308,
+              "duration_accuracy": 0.6884
+            },
+            "Chinese–English": {
+              "positions": 2668,
+              "switches": 2226,
+              "switch_recall": 0.9991,
+              "accuracy": 0.834,
+              "precision": 0.8345,
+              "f1": 0.9094,
+              "duration_accuracy": 0.8203
+            },
+            "Cantonese–English": {
+              "positions": 3111,
+              "switches": 2258,
+              "switch_recall": 0.9956,
+              "accuracy": 0.7528,
+              "precision": 0.7476,
+              "f1": 0.8539,
+              "duration_accuracy": 0.5704
+            },
+            "Japanese–English": {
+              "positions": 2881,
+              "switches": 2588,
+              "switch_recall": 1.0,
+              "accuracy": 0.8983,
+              "precision": 0.8983,
+              "f1": 0.9464,
+              "duration_accuracy": 0.7311
+            },
+            "Spanish–English": {
+              "positions": 2012,
+              "switches": 1618,
+              "switch_recall": 1.0,
+              "accuracy": 0.8042,
+              "precision": 0.8042,
+              "f1": 0.8915,
+              "duration_accuracy": 0.6663
+            },
+            "French–English": {
+              "positions": 1958,
+              "switches": 1709,
+              "switch_recall": 0.9988,
+              "accuracy": 0.8718,
+              "precision": 0.8727,
+              "f1": 0.9315,
+              "duration_accuracy": 0.6425
+            },
+            "German–English": {
+              "positions": 1789,
+              "switches": 1570,
+              "switch_recall": 0.9994,
+              "accuracy": 0.877,
+              "precision": 0.8775,
+              "f1": 0.9345,
+              "duration_accuracy": 0.6076
+            },
+            "Italian–English": {
+              "positions": 1793,
+              "switches": 1562,
+              "switch_recall": 1.0,
+              "accuracy": 0.8712,
+              "precision": 0.8712,
+              "f1": 0.9311,
+              "duration_accuracy": 0.6754
+            },
+            "Malay–English": {
+              "positions": 2072,
+              "switches": 1700,
+              "switch_recall": 0.7959,
+              "accuracy": 0.6665,
+              "precision": 0.7973,
+              "f1": 0.7966,
+              "duration_accuracy": 0.618
+            },
+            "Filipino–English": {
+              "positions": 2329,
+              "switches": 1177,
+              "switch_recall": 1.0,
+              "accuracy": 0.5054,
+              "precision": 0.5054,
+              "f1": 0.6714,
+              "duration_accuracy": 0.5641
+            },
+            "Vietnamese–English": {
+              "positions": 2004,
+              "switches": 1697,
+              "switch_recall": 1.0,
+              "accuracy": 0.8473,
+              "precision": 0.8472,
+              "f1": 0.9173,
+              "duration_accuracy": 0.6472
+            },
+            "German–French": {
+              "positions": 1852,
+              "switches": 1675,
+              "switch_recall": 1.0,
+              "accuracy": 0.9044,
+              "precision": 0.9044,
+              "f1": 0.9498,
+              "duration_accuracy": 0.608
+            }
+          }
+        }
+      },
+      "macro": {
+        "switch_recall": 0.9873,
+        "accuracy": 0.4656,
+        "f1": 0.5282,
+        "duration_accuracy": 0.6028
+      }
+    },
+    "cs_type": {
+      "groups": {
+        "Intrasentential": {
+          "positions": 441447,
+          "switches": 53680,
+          "switch_rate": 0.1216,
+          "pairs": 15,
+          "switch_recall": 0.989,
+          "accuracy": 0.1371,
+          "f1": 0.2093,
+          "sd_f1": 0.084,
+          "duration_accuracy": 0.5482,
+          "duration_pairs": 15,
+          "per_pair": {
+            "Arabic–English": {
+              "positions": 24679,
+              "switches": 2692,
+              "switch_recall": 0.9911,
+              "accuracy": 0.145,
+              "precision": 0.1124,
+              "f1": 0.2018,
+              "duration_accuracy": 0.5182
+            },
+            "Hindi–English": {
+              "positions": 33674,
+              "switches": 9776,
+              "switch_recall": 1.0,
+              "accuracy": 0.2903,
+              "precision": 0.2903,
+              "f1": 0.45,
+              "duration_accuracy": 0.6757
+            },
+            "Korean–English": {
+              "positions": 25756,
+              "switches": 3144,
+              "switch_recall": 1.0,
+              "accuracy": 0.1221,
+              "precision": 0.1221,
+              "f1": 0.2176,
+              "duration_accuracy": 0.6135
+            },
+            "Russian–English": {
+              "positions": 23349,
+              "switches": 2393,
+              "switch_recall": 0.9975,
+              "accuracy": 0.1291,
+              "precision": 0.1051,
+              "f1": 0.1901,
+              "duration_accuracy": 0.527
+            },
+            "Chinese–English": {
+              "positions": 37563,
+              "switches": 3203,
+              "switch_recall": 0.9881,
+              "accuracy": 0.0949,
+              "precision": 0.0853,
+              "f1": 0.157,
+              "duration_accuracy": 0.5838
+            },
+            "Cantonese–English": {
+              "positions": 35913,
+              "switches": 4095,
+              "switch_recall": 0.9621,
+              "accuracy": 0.1549,
+              "precision": 0.1154,
+              "f1": 0.2061,
+              "duration_accuracy": 0.6359
+            },
+            "Japanese–English": {
+              "positions": 24616,
+              "switches": 2928,
+              "switch_recall": 1.0,
+              "accuracy": 0.1189,
+              "precision": 0.1189,
+              "f1": 0.2126,
+              "duration_accuracy": 0.6697
+            },
+            "Spanish–English": {
+              "positions": 28980,
+              "switches": 2339,
+              "switch_recall": 0.9983,
+              "accuracy": 0.0882,
+              "precision": 0.0812,
+              "f1": 0.1502,
+              "duration_accuracy": 0.4897
+            },
+            "French–English": {
+              "positions": 27985,
+              "switches": 1979,
+              "switch_recall": 1.0,
+              "accuracy": 0.0819,
+              "precision": 0.0715,
+              "f1": 0.1335,
+              "duration_accuracy": 0.4456
+            },
+            "German–English": {
+              "positions": 23895,
+              "switches": 1753,
+              "switch_recall": 0.9994,
+              "accuracy": 0.0829,
+              "precision": 0.074,
+              "f1": 0.1378,
+              "duration_accuracy": 0.4883
+            },
+            "Italian–English": {
+              "positions": 29777,
+              "switches": 2171,
+              "switch_recall": 1.0,
+              "accuracy": 0.0793,
+              "precision": 0.0734,
+              "f1": 0.1367,
+              "duration_accuracy": 0.47
+            },
+            "Malay–English": {
+              "positions": 29372,
+              "switches": 4332,
+              "switch_recall": 0.901,
+              "accuracy": 0.2481,
+              "precision": 0.1527,
+              "f1": 0.2611,
+              "duration_accuracy": 0.5396
+            },
+            "Filipino–English": {
+              "positions": 34419,
+              "switches": 7151,
+              "switch_recall": 1.0,
+              "accuracy": 0.2078,
+              "precision": 0.2078,
+              "f1": 0.344,
+              "duration_accuracy": 0.5785
+            },
+            "Vietnamese–English": {
+              "positions": 32987,
+              "switches": 3496,
+              "switch_recall": 0.9989,
+              "accuracy": 0.1246,
+              "precision": 0.1079,
+              "f1": 0.1948,
+              "duration_accuracy": 0.51
+            },
+            "German–French": {
+              "positions": 28482,
+              "switches": 2228,
+              "switch_recall": 0.9987,
+              "accuracy": 0.089,
+              "precision": 0.079,
+              "f1": 0.1464,
+              "duration_accuracy": 0.4773
+            }
+          }
+        },
+        "Intersentential": {
+          "positions": 484539,
+          "switches": 36145,
+          "switch_rate": 0.0746,
+          "pairs": 15,
+          "switch_recall": 0.9855,
+          "accuracy": 0.0902,
+          "f1": 0.1357,
+          "sd_f1": 0.0561,
+          "duration_accuracy": 0.6748,
+          "duration_pairs": 15,
+          "per_pair": {
+            "Arabic–English": {
+              "positions": 27734,
+              "switches": 1486,
+              "switch_recall": 0.9946,
+              "accuracy": 0.0835,
+              "precision": 0.055,
+              "f1": 0.1042,
+              "duration_accuracy": 0.7436
+            },
+            "Hindi–English": {
+              "positions": 34242,
+              "switches": 6171,
+              "switch_recall": 1.0,
+              "accuracy": 0.1802,
+              "precision": 0.1802,
+              "f1": 0.3054,
+              "duration_accuracy": 0.6931
+            },
+            "Korean–English": {
+              "positions": 29326,
+              "switches": 2105,
+              "switch_recall": 1.0,
+              "accuracy": 0.0718,
+              "precision": 0.0718,
+              "f1": 0.1339,
+              "duration_accuracy": 0.7311
+            },
+            "Russian–English": {
+              "positions": 26020,
+              "switches": 1499,
+              "switch_recall": 0.9993,
+              "accuracy": 0.0775,
+              "precision": 0.0587,
+              "f1": 0.111,
+              "duration_accuracy": 0.6618
+            },
+            "Chinese–English": {
+              "positions": 43692,
+              "switches": 2192,
+              "switch_recall": 0.9982,
+              "accuracy": 0.0567,
+              "precision": 0.0504,
+              "f1": 0.096,
+              "duration_accuracy": 0.7979
+            },
+            "Cantonese–English": {
+              "positions": 39300,
+              "switches": 3516,
+              "switch_recall": 0.9767,
+              "accuracy": 0.1238,
+              "precision": 0.0909,
+              "f1": 0.1663,
+              "duration_accuracy": 0.6277
+            },
+            "Japanese–English": {
+              "positions": 31754,
+              "switches": 2177,
+              "switch_recall": 1.0,
+              "accuracy": 0.0686,
+              "precision": 0.0686,
+              "f1": 0.1283,
+              "duration_accuracy": 0.7731
+            },
+            "Spanish–English": {
+              "positions": 32586,
+              "switches": 1811,
+              "switch_recall": 0.9989,
+              "accuracy": 0.0613,
+              "precision": 0.0558,
+              "f1": 0.1058,
+              "duration_accuracy": 0.668
+            },
+            "French–English": {
+              "positions": 32841,
+              "switches": 1690,
+              "switch_recall": 0.9988,
+              "accuracy": 0.06,
+              "precision": 0.0519,
+              "f1": 0.0986,
+              "duration_accuracy": 0.6507
+            },
+            "German–English": {
+              "positions": 25134,
+              "switches": 1434,
+              "switch_recall": 0.9993,
+              "accuracy": 0.0651,
+              "precision": 0.0575,
+              "f1": 0.1087,
+              "duration_accuracy": 0.6218
+            },
+            "Italian–English": {
+              "positions": 30371,
+              "switches": 1523,
+              "switch_recall": 1.0,
+              "accuracy": 0.0558,
+              "precision": 0.0504,
+              "f1": 0.096,
+              "duration_accuracy": 0.6721
+            },
+            "Malay–English": {
+              "positions": 32288,
+              "switches": 2307,
+              "switch_recall": 0.8179,
+              "accuracy": 0.1725,
+              "precision": 0.0669,
+              "f1": 0.1238,
+              "duration_accuracy": 0.6364
+            },
+            "Filipino–English": {
+              "positions": 32907,
+              "switches": 4245,
+              "switch_recall": 1.0,
+              "accuracy": 0.129,
+              "precision": 0.129,
+              "f1": 0.2285,
+              "duration_accuracy": 0.6127
+            },
+            "Vietnamese–English": {
+              "positions": 36250,
+              "switches": 2250,
+              "switch_recall": 0.9991,
+              "accuracy": 0.0798,
+              "precision": 0.0631,
+              "f1": 0.1188,
+              "duration_accuracy": 0.6267
+            },
+            "German–French": {
+              "positions": 30094,
+              "switches": 1739,
+              "switch_recall": 0.9994,
+              "accuracy": 0.068,
+              "precision": 0.0583,
+              "f1": 0.1103,
+              "duration_accuracy": 0.6046
+            }
+          }
+        },
+        "Extra-sentential / Tag switching": {
+          "positions": 316220,
+          "switches": 44069,
+          "switch_rate": 0.1394,
+          "pairs": 15,
+          "switch_recall": 0.9897,
+          "accuracy": 0.1665,
+          "f1": 0.2447,
+          "sd_f1": 0.0829,
+          "duration_accuracy": 0.5482,
+          "duration_pairs": 15,
+          "per_pair": {
+            "Arabic–English": {
+              "positions": 18758,
+              "switches": 2279,
+              "switch_recall": 0.9903,
+              "accuracy": 0.1826,
+              "precision": 0.1285,
+              "f1": 0.2275,
+              "duration_accuracy": 0.5437
+            },
+            "Hindi–English": {
+              "positions": 21498,
+              "switches": 7145,
+              "switch_recall": 1.0,
+              "accuracy": 0.3324,
+              "precision": 0.3324,
+              "f1": 0.4989,
+              "duration_accuracy": 0.7017
+            },
+            "Korean–English": {
+              "positions": 16116,
+              "switches": 2396,
+              "switch_recall": 1.0,
+              "accuracy": 0.1487,
+              "precision": 0.1487,
+              "f1": 0.2589,
+              "duration_accuracy": 0.4725
+            },
+            "Russian–English": {
+              "positions": 19426,
+              "switches": 2518,
+              "switch_recall": 0.9976,
+              "accuracy": 0.1688,
+              "precision": 0.1347,
+              "f1": 0.2373,
+              "duration_accuracy": 0.5707
+            },
+            "Chinese–English": {
+              "positions": 26732,
+              "switches": 2596,
+              "switch_recall": 0.9958,
+              "accuracy": 0.1098,
+              "precision": 0.098,
+              "f1": 0.1785,
+              "duration_accuracy": 0.3925
+            },
+            "Cantonese–English": {
+              "positions": 34315,
+              "switches": 3666,
+              "switch_recall": 0.9654,
+              "accuracy": 0.1534,
+              "precision": 0.109,
+              "f1": 0.1959,
+              "duration_accuracy": 0.5837
+            },
+            "Japanese–English": {
+              "positions": 16353,
+              "switches": 2601,
+              "switch_recall": 1.0,
+              "accuracy": 0.1591,
+              "precision": 0.1591,
+              "f1": 0.2745,
+              "duration_accuracy": 0.5436
+            },
+            "Spanish–English": {
+              "positions": 21779,
+              "switches": 2271,
+              "switch_recall": 0.9996,
+              "accuracy": 0.1178,
+              "precision": 0.1057,
+              "f1": 0.1911,
+              "duration_accuracy": 0.5551
+            },
+            "French–English": {
+              "positions": 20419,
+              "switches": 2065,
+              "switch_recall": 0.999,
+              "accuracy": 0.1185,
+              "precision": 0.1028,
+              "f1": 0.1865,
+              "duration_accuracy": 0.5569
+            },
+            "German–English": {
+              "positions": 15523,
+              "switches": 1660,
+              "switch_recall": 1.0,
+              "accuracy": 0.123,
+              "precision": 0.1087,
+              "f1": 0.1961,
+              "duration_accuracy": 0.531
+            },
+            "Italian–English": {
+              "positions": 20106,
+              "switches": 2020,
+              "switch_recall": 0.9985,
+              "accuracy": 0.1121,
+              "precision": 0.1015,
+              "f1": 0.1843,
+              "duration_accuracy": 0.5084
+            },
+            "Malay–English": {
+              "positions": 21866,
+              "switches": 3270,
+              "switch_recall": 0.9006,
+              "accuracy": 0.281,
+              "precision": 0.1606,
+              "f1": 0.2725,
+              "duration_accuracy": 0.5812
+            },
+            "Filipino–English": {
+              "positions": 23106,
+              "switches": 5079,
+              "switch_recall": 1.0,
+              "accuracy": 0.2198,
+              "precision": 0.2198,
+              "f1": 0.3604,
+              "duration_accuracy": 0.6068
+            },
+            "Vietnamese–English": {
+              "positions": 22442,
+              "switches": 2695,
+              "switch_recall": 1.0,
+              "accuracy": 0.1502,
+              "precision": 0.1238,
+              "f1": 0.2204,
+              "duration_accuracy": 0.598
+            },
+            "German–French": {
+              "positions": 17781,
+              "switches": 1808,
+              "switch_recall": 0.9989,
+              "accuracy": 0.1196,
+              "precision": 0.1034,
+              "f1": 0.1875,
+              "duration_accuracy": 0.4765
+            }
+          }
+        }
+      },
+      "macro": {
+        "switch_recall": 0.9881,
+        "accuracy": 0.1313,
+        "f1": 0.1966,
+        "duration_accuracy": 0.5904
+      }
+    }
+  }
+}

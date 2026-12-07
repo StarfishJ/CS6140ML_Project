@@ -1,7 +1,8 @@
 """Figures for the Phase 2 presentation.
     python plot_phase2.py --runs runs/mbert_l1-1 runs/xlmr_l1-1 --labels mBERT XLM-R \
         --baseline results/loader_baseline_results.json --out figs
-fig_universality.png  grouped bars: test switch F1 per pair for the naive baseline and each run (SD in legend)
+fig_universality.png  grouped bars: test switch F1 per pair for the naive baseline and each run (SD in legend);
+                      black marks: the always-switch baseline; pairs sorted by the last run (also saved as .pdf)
 fig_convergence.png   train and validation L_sw and L_dur against step, one column per run; dashed lines at
                       ln 2 / ln 3 (uniform guess) and, with --stats, at the loss of a model that only knows the
                       class shares of the training split (switch rate; duration bin shares)
@@ -39,18 +40,26 @@ def main():
     ref = list(series)[-1]
     pairs = sorted(series[ref], key=lambda p: -series[ref][p])
     width = 0.8 / len(series)
-    fig, ax = plt.subplots(figsize=(12, 4.5))
+    fig, ax = plt.subplots(figsize=(12, 4.2))
+    colors = ['#b2b9c5', '#e07a1f', '#1a5fd1', '#1b2230', '#4c9f70'] if a.baseline else None
     for k, (name, f1) in enumerate(series.items()):
         vals = [f1.get(p, 0) for p in pairs]
         ax.bar([i + (k - (len(series) - 1) / 2) * width for i in range(len(pairs))], vals, width,
-               label=f'{name} (mean {sum(vals) / len(vals):.3f}, SD {pstdev(vals):.3f})')
+               label=f'{name} (mean {sum(vals) / len(vals):.3f}, SD {pstdev(vals):.3f})',
+               color=colors[k % len(colors)] if colors else None)
+    first = json.loads((a.runs[0] / 'results.json').read_text(encoding='utf-8'))['pair_results']
+    if all('always_switch_f1' in first[p] for p in pairs):
+        ax.hlines([first[p]['always_switch_f1'] for p in pairs], [i - 0.42 for i in range(len(pairs))],
+                  [i + 0.42 for i in range(len(pairs))], colors='black', linewidth=1.6, label='always switch')
     ax.set_xticks(range(len(pairs)))
     ax.set_xticklabels([p.replace('–English', '–En') for p in pairs], rotation=40, ha='right')
     ax.set_ylabel('Anticipatory F1 (test)')
-    ax.legend(frameon=False, fontsize=9)
+    ax.set_ylim(0, max(max(f.values()) for f in series.values()) * 1.18)
+    ax.legend(frameon=False, fontsize=9, ncol=2, loc='upper right')
     ax.spines[['top', 'right']].set_visible(False)
     fig.tight_layout()
     fig.savefig(a.out / 'fig_universality.png', dpi=200)
+    fig.savefig(a.out / 'fig_universality.pdf')
 
     ref = {'l_sw': [(math.log(2), 'uniform (ln 2)')], 'l_dur': [(math.log(3), 'uniform (ln 3)')]}
     if a.stats:

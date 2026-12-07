@@ -23,7 +23,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from transformers import AutoModel, PretrainedConfig
+from transformers import AutoConfig, AutoModel, PretrainedConfig
 
 from streaming_loader import (DEFAULT_DATA_DIR, DEFAULT_MANIFEST, PAIRS, SPLIT_NAMES, row_splits, sentence_starts,
                               targets, tokenize, utterances)
@@ -33,12 +33,18 @@ PAIR_NAMES = [p for _, p, _ in PAIRS.values()]
 PAIR_ID = {p: i for i, p in enumerate(PAIR_NAMES)}
 FILE_OF = {p: fn for fn, (_, p, _) in PAIRS.items()}
 DEFAULT_CACHE = Path(__file__).resolve().parent / 'data' / 'cache'  # under data/: git-ignored (contains text)
+CACHE_VERSION = 2  # v2 adds cs_type and next_sent; older caches lack them and are rebuilt
+# SwitchLingua's row-level cs_type (the switch type the generator was asked for); index = id used in batches
+CS_TYPES = ['Intrasentential', 'Intersentential', 'Extra-sentential / Tag switching']
+CS_TYPE_ID = {c: i for i, c in enumerate(CS_TYPES)}
 
 
 # ---------------------------------------------------------------- data
 def utterance_records(fn, split, data_dir=DEFAULT_DATA_DIR, rows=None, seed=0, cjk_seg='word', manifest=DEFAULT_MANIFEST):
-    """Records {pair, row, utt, chunks, y_sw, y_dur} for one pair file and split.
+    """Records {pair, row, utt, cs_type, chunks, y_sw, y_dur, next_sent} for one pair file and split.
     y_sw[i], y_dur[i] describe the word AFTER word i; -1 = no label (last word, unknown LID, or y_dur with no switch).
+    next_sent[i] = 1 if word i+1 starts a new sentence (a switch there is inter-sentential), 0 if it continues the
+    sentence (intra-sentential), -1 for the last word. cs_type = the row's cs_type field ('' if missing).
     rows: keep this many source rows of the split, sampled with a fixed seed (None = all rows)."""
     lang, pair, method = PAIRS[fn]
     codes = row_splits(fn, manifest)
@@ -56,20 +62,23 @@ def utterance_records(fn, split, data_dir=DEFAULT_DATA_DIR, rows=None, seed=0, c
                 if len(spans) < 2:
                     continue
                 words = [text[a:b] for a, b in spans]
-                ids = lid_sequence(words, lang, pair, method, data_dir, sentence_starts(text, spans))  # label LIDs
+                starts = sentence_starts(text, spans)
+                ids = lid_sequence(words, lang, pair, method, data_dir, starts)  # label LIDs
                 y_sw, y_dur = [-1] * len(words), [-1] * len(words)
                 for t in range(len(words) - 1):
                     y = targets(ids, t)
                     if y is not None:
                         y_sw[t], y_dur[t] = y
                 chunks = [text[(spans[i - 1][1] if i else 0):spans[i][1]] for i in range(len(spans))]
-                out.append(dict(pair=pair, row=row_id, utt=u_id, chunks=chunks, y_sw=y_sw, y_dur=y_dur))
+                next_sent = [int(starts[i + 1]) for i in range(len(words) - 1)] + [-1]
+                out.append(dict(pair=pair, row=row_id, utt=u_id, cs_type=row.get('cs_type', ''), chunks=chunks,
+                                y_sw=y_sw, y_dur=y_dur, next_sent=next_sent))
     return out
 
 
 def load_records(fn, split, data_dir=DEFAULT_DATA_DIR, rows=None, seed=0, cjk_seg='word', cache_dir=DEFAULT_CACHE):
     """utterance_records with an on-disk cache (segmentation and romanized-Hindi LID are slow)."""
-    cache = Path(cache_dir) / f'{Path(fn).stem}_{split}_{rows or "all"}_{seed}_{cjk_seg}.pkl'
+    cache = Path(cache_dir) / f'{Path(fn).stem}_{split}_{rows or "all"}_{seed}_{cjk_seg}_v{CACHE_VERSION}.pkl'
     if cache.exists():
         return pickle.loads(cache.read_bytes())
     recs = utterance_records(fn, split, data_dir, rows, seed, cjk_seg)
@@ -87,7 +96,15 @@ class WordEncoder:
 
     def __init__(self, tokenizer, max_len=256):
         self.tok, self.max_len = tokenizer, max_len
-        self.bos = tokenizer.cls_token_id if tokenizer.cls_token_id is not None else tokenizer.bos_token_id
+        # the start token the tokenizer itself prepends (<s> for XLM-R, [CLS] for mBERT, </s> for XGLM)
+        with_special = tokenizer('a', add_special_tokens=True)['input_ids']
+        plain = tokenizer('a', add_special_tokens=False)['input_ids']
+        if with_special[:1] != plain[:1]:
+            self.bos = with_special[0]
+        else:
+            self.bos = tokenizer.cls_token_id if tokenizer.cls_token_id is not None else tokenizer.bos_token_id
+        if self.bos is None:
+            self.bos = tokenizer.eos_token_id
         self.lone_space = tokenizer.get_vocab().get('\u2581')  # SentencePiece word-start piece (XLM-R)
         self.truncated_positions = 0
 
@@ -111,18 +128,24 @@ class WordEncoder:
             pos.append(len(ids) - 1)
         n = len(pos)
         return dict(pair_id=PAIR_ID[rec['pair']], input_ids=ids, label_pos=pos, y_sw=rec['y_sw'][:n],
-                    y_dur=rec['y_dur'][:n])
+                    y_dur=rec['y_dur'][:n], row=rec.get('row', -1), utt=rec.get('utt', -1),
+                    cs_type=CS_TYPE_ID.get(rec.get('cs_type'), -1), next_sent=rec.get('next_sent', [-1] * n)[:n])
+
+
+META = ('row', 'utt', 'word', 'cs_type', 'next_sent')  # analysis only, never seen by the model
 
 
 def collate(batch, pad_id):
     """Right-padded tensors. y_sw / y_dur / pair are placed at each word's last subword; every other position
-    (non-final subwords, BOS, padding) is -1 and is ignored by the loss."""
+    (non-final subwords, BOS, padding) is -1 and is ignored by the loss. The META tensors (source row, utterance,
+    word index, cs_type id, next word starts a sentence) are placed the same way, for per-position analysis."""
     L, B = max(len(b['input_ids']) for b in batch), len(batch)
     ids = torch.full((B, L), pad_id, dtype=torch.long)
     att = torch.zeros((B, L), dtype=torch.long)
     y_sw = torch.full((B, L), -1, dtype=torch.long)
     y_dur = torch.full((B, L), -1, dtype=torch.long)
     pair = torch.full((B, L), -1, dtype=torch.long)
+    meta = {k: torch.full((B, L), -1, dtype=torch.long) for k in META}
     for i, b in enumerate(batch):
         n = len(b['input_ids'])
         ids[i, :n] = torch.tensor(b['input_ids'], dtype=torch.long)
@@ -131,26 +154,48 @@ def collate(batch, pad_id):
         y_sw[i, p] = torch.tensor(b['y_sw'], dtype=torch.long)
         y_dur[i, p] = torch.tensor(b['y_dur'], dtype=torch.long)
         pair[i, p] = b['pair_id']
-    return dict(input_ids=ids, attention_mask=att, y_sw=y_sw, y_dur=y_dur, pair=pair)
+        meta['row'][i, p] = b.get('row', -1)
+        meta['utt'][i, p] = b.get('utt', -1)
+        meta['word'][i, p] = torch.arange(len(p))
+        meta['cs_type'][i, p] = b.get('cs_type', -1)
+        meta['next_sent'][i, p] = torch.tensor(b.get('next_sent', [-1] * len(p)), dtype=torch.long)
+    return dict(input_ids=ids, attention_mask=att, y_sw=y_sw, y_dur=y_dur, pair=pair, **meta)
 
 
 # ---------------------------------------------------------------- model
+# decoder-only backbones pre-trained left to right: causal by construction, loaded as they are
+NATIVE_CAUSAL = {'xglm', 'gpt2', 'bloom', 'qwen2', 'llama', 'mistral', 'gemma', 'gemma2'}
+
+
+def is_native_causal(backbone):
+    cfg = backbone if isinstance(backbone, PretrainedConfig) else AutoConfig.from_pretrained(backbone)
+    return cfg.model_type in NATIVE_CAUSAL
+
+
 class DualHeadCS(nn.Module):
     """Shared causal backbone + switch head (2 classes) + duration head (3 classes), applied at every token.
     causal_mode='decoder': load the encoder with is_decoder=True, so the library builds the causal mask (the same
     path its causal-LM heads use). causal_mode='manual': build the [B, 1, L, L] causal + padding mask ourselves.
-    Both are checked by check_causal(); 'none' (bidirectional) exists only as a negative control in the tests."""
+    Both are checked by check_causal(); 'none' (bidirectional) exists only as a negative control in the tests.
+    A decoder-only backbone (NATIVE_CAUSAL, e.g. XGLM) was pre-trained left to right and is causal by construction:
+    it is loaded unchanged with causal_mode='decoder' and passes the same check."""
 
     def __init__(self, backbone, dropout=0.1, causal_mode='decoder'):
         super().__init__()
         self.causal_mode = causal_mode
+        self.native_causal = is_native_causal(backbone)
+        if self.native_causal and causal_mode != 'decoder':
+            raise ValueError('a decoder-only backbone is always causal; use causal_mode="decoder"')
         if isinstance(backbone, PretrainedConfig):  # tests: tiny random model, no download
-            if causal_mode == 'decoder':
+            if causal_mode == 'decoder' and not self.native_causal:
                 backbone.is_decoder = True
             self.backbone = AutoModel.from_config(backbone)
         else:
-            kw = dict(is_decoder=True, add_cross_attention=False) if causal_mode == 'decoder' else {}
-            self.backbone = AutoModel.from_pretrained(backbone, **kw)
+            kw = dict(is_decoder=True, add_cross_attention=False) \
+                if causal_mode == 'decoder' and not self.native_causal else {}
+            # fp32 master weights whatever dtype the checkpoint was saved in (XGLM ships fp16, which would otherwise
+            # be loaded as is); bf16 / fp16 come from autocast only
+            self.backbone = AutoModel.from_pretrained(backbone, dtype=torch.float32, **kw)
         hidden = self.backbone.config.hidden_size
         self.drop = nn.Dropout(dropout)
         self.sw_head = nn.Linear(hidden, 2)
@@ -192,13 +237,17 @@ class MultitaskLoss(nn.Module):
     positions; a batch with no labelled duration position gives L_dur = 0 instead of NaN (0/0).
 
     weighting='uncertainty' learns the two weights (Kendall et al., 2018): L = sum_k exp(-s_k) L_k + s_k.
-    sw_pos_weight > 1 up-weights the switch class (switches are 7-26% of positions)."""
+    sw_pos_weight > 1 up-weights the switch class (switches are 7-26% of positions).
+    dur_class_weight (3 floats) weights the duration bins; with balanced weights n / (3 n_c) from the training
+    switches, the loss is still a mean over labelled positions in expectation, but each bin counts equally."""
 
-    def __init__(self, lam_sw=1.0, lam_dur=1.0, weighting='fixed', sw_pos_weight=1.0):
+    def __init__(self, lam_sw=1.0, lam_dur=1.0, weighting='fixed', sw_pos_weight=1.0, dur_class_weight=None):
         super().__init__()
         self.lam = (float(lam_sw), float(lam_dur))
         self.weighting = weighting
         self.register_buffer('sw_class_weight', torch.tensor([1.0, float(sw_pos_weight)]))
+        self.register_buffer('dur_class_weight',
+                             None if dur_class_weight is None else torch.tensor([float(w) for w in dur_class_weight]))
         if weighting == 'uncertainty':
             self.log_var = nn.Parameter(torch.zeros(2))
 
@@ -212,7 +261,7 @@ class MultitaskLoss(nn.Module):
 
     def forward(self, sw_logits, dur_logits, y_sw, y_dur):
         l_sw, n_sw = self.masked_ce(sw_logits, y_sw, self.sw_class_weight)
-        l_dur, n_dur = self.masked_ce(dur_logits, y_dur)
+        l_dur, n_dur = self.masked_ce(dur_logits, y_dur, self.dur_class_weight)
         if self.weighting == 'uncertainty':
             s = self.log_var
             total = torch.exp(-s[0]) * l_sw + s[0]
@@ -246,5 +295,31 @@ def check_causal(model, batch, device, n_pos=32, seed=0):
         h2 = model.encode(ids[i:i + 1, :t + 1], att[i:i + 1, :t + 1]).float()
         ref = h[i, t]
         worst = max(worst, ((h2[0, t] - ref).abs().max() / ref.abs().max().clamp(min=1e-12)).item())
+    model.train(was_training)
+    return worst
+
+
+@torch.no_grad()
+def check_future(model, batch, device, n_pos=32, seed=0):
+    """Largest relative change of h_t when every real token after t is replaced by a random token (same length,
+    same padding). Unlike check_causal, both passes have the same shape, so a causal model gives exactly the same
+    h_t (0, or float noise far below 1e-5) whatever its precision; any dependence on the future shows up directly."""
+    was_training = model.training
+    model.eval()
+    ids, att = batch['input_ids'].to(device), batch['attention_mask'].to(device)
+    h = model.encode(ids, att).float()
+    rng = random.Random(seed)
+    cand = [(i, t) for i in range(ids.shape[0]) for t in (batch['y_sw'][i] >= 0).nonzero().flatten().tolist()
+            if t + 1 < int(att[i].sum())]
+    vocab = model.backbone.get_input_embeddings().weight.shape[0]
+    worst = 0.0
+    for i, t in rng.sample(cand, min(n_pos, len(cand))):
+        ids2 = ids.clone()
+        n = int(att[i].sum())
+        g = torch.Generator().manual_seed(rng.randrange(10 ** 9))
+        ids2[i, t + 1:n] = torch.randint(5, vocab, (n - t - 1,), generator=g).to(device)
+        ref = h[i, t]
+        worst = max(worst, ((model.encode(ids2, att).float()[i, t] - ref).abs().max()
+                            / ref.abs().max().clamp(min=1e-12)).item())
     model.train(was_training)
     return worst

@@ -1,0 +1,207 @@
+{
+ "sheet_rows": 200,
+ "rows_reviewed_by_a_person": 24,
+ "annotators": [
+  "Claude (LLM)"
+ ],
+ "groups": {
+  "Cantonese–English / random": {
+   "n": 30,
+   "Y": 28,
+   "A": 2,
+   "N": 0,
+   "strict_accuracy": 0.933,
+   "strict_ci95": [
+    0.787,
+    0.982
+   ],
+   "lenient_accuracy": 1.0,
+   "lenient_ci95": [
+    0.879,
+    1.0
+   ],
+   "boundary_errors": 1,
+   "boundary_accuracy": 0.967,
+   "boundary_ci95": [
+    0.833,
+    0.994
+   ]
+  },
+  "Cantonese–English / risky": {
+   "n": 20,
+   "Y": 17,
+   "A": 3,
+   "N": 0,
+   "strict_accuracy": 0.85,
+   "strict_ci95": [
+    0.64,
+    0.948
+   ],
+   "lenient_accuracy": 1.0,
+   "lenient_ci95": [
+    0.816,
+    1.0
+   ],
+   "boundary_errors": 0,
+   "boundary_accuracy": 1.0,
+   "boundary_ci95": [
+    0.839,
+    1.0
+   ]
+  },
+  "Cantonese–English / switch": {
+   "n": 50,
+   "Y": 34,
+   "A": 15,
+   "N": 1,
+   "strict_accuracy": 0.68,
+   "strict_ci95": [
+    0.542,
+    0.792
+   ],
+   "lenient_accuracy": 0.971,
+   "lenient_ci95": [
+    0.855,
+    0.995
+   ],
+   "boundary_errors": 5,
+   "boundary_accuracy": 0.9,
+   "boundary_ci95": [
+    0.786,
+    0.957
+   ]
+  },
+  "Chinese–English / random": {
+   "n": 30,
+   "Y": 30,
+   "A": 0,
+   "N": 0,
+   "strict_accuracy": 1.0,
+   "strict_ci95": [
+    0.886,
+    1.0
+   ],
+   "lenient_accuracy": 1.0,
+   "lenient_ci95": [
+    0.886,
+    1.0
+   ],
+   "boundary_errors": 1,
+   "boundary_accuracy": 0.967,
+   "boundary_ci95": [
+    0.833,
+    0.994
+   ]
+  },
+  "Chinese–English / risky": {
+   "n": 20,
+   "Y": 20,
+   "A": 0,
+   "N": 0,
+   "strict_accuracy": 1.0,
+   "strict_ci95": [
+    0.839,
+    1.0
+   ],
+   "lenient_accuracy": 1.0,
+   "lenient_ci95": [
+    0.839,
+    1.0
+   ],
+   "boundary_errors": 0,
+   "boundary_accuracy": 1.0,
+   "boundary_ci95": [
+    0.839,
+    1.0
+   ]
+  },
+  "Chinese–English / switch": {
+   "n": 50,
+   "Y": 43,
+   "A": 7,
+   "N": 0,
+   "strict_accuracy": 0.86,
+   "strict_ci95": [
+    0.738,
+    0.93
+   ],
+   "lenient_accuracy": 1.0,
+   "lenient_ci95": [
+    0.918,
+    1.0
+   ],
+   "boundary_errors": 1,
+   "boundary_accuracy": 0.98,
+   "boundary_ci95": [
+    0.895,
+    0.996
+   ]
+  },
+  "all / random": {
+   "n": 60,
+   "Y": 58,
+   "A": 2,
+   "N": 0,
+   "strict_accuracy": 0.967,
+   "strict_ci95": [
+    0.886,
+    0.991
+   ],
+   "lenient_accuracy": 1.0,
+   "lenient_ci95": [
+    0.938,
+    1.0
+   ],
+   "boundary_errors": 2,
+   "boundary_accuracy": 0.967,
+   "boundary_ci95": [
+    0.886,
+    0.991
+   ]
+  },
+  "all / risky": {
+   "n": 40,
+   "Y": 37,
+   "A": 3,
+   "N": 0,
+   "strict_accuracy": 0.925,
+   "strict_ci95": [
+    0.801,
+    0.974
+   ],
+   "lenient_accuracy": 1.0,
+   "lenient_ci95": [
+    0.906,
+    1.0
+   ],
+   "boundary_errors": 0,
+   "boundary_accuracy": 1.0,
+   "boundary_ci95": [
+    0.912,
+    1.0
+   ]
+  },
+  "all / switch": {
+   "n": 100,
+   "Y": 77,
+   "A": 22,
+   "N": 1,
+   "strict_accuracy": 0.77,
+   "strict_ci95": [
+    0.678,
+    0.842
+   ],
+   "lenient_accuracy": 0.987,
+   "lenient_ci95": [
+    0.931,
+    0.998
+   ],
+   "boundary_errors": 6,
+   "boundary_accuracy": 0.94,
+   "boundary_ci95": [
+    0.875,
+    0.972
+   ]
+  }
+ }
+}
