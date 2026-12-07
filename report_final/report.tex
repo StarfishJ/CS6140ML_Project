@@ -57,7 +57,7 @@ every test position by switch type (inter- vs intra-sentential) and report the m
 (2) ran a duration-only ablation to test whether multitask learning helps duration, with matched checkpoint
 selection; (3) added a second mBERT seed and bootstrap confidence intervals over source rows for F1, its SD and
 duration accuracy; (4) analysed hits, false alarms and misses; (5) audited leakage end to end, from raw text to
-prediction; (6) built the streaming demo; and (7) fine-tuned a decoder pre-trained left to right (XGLM). Section~\ref{sec:changes} compares this with the plan in Update~2.
+prediction; (6) built the streaming demo; and (7) fine-tuned a decoder pre-trained left to right (XGLM).
 
 \section{Background and Related Work}
 \textbf{Code-switch prediction and modeling.} Solorio and Liu~\cite{solorio2008learning} addressed predicting where a
@@ -655,16 +655,6 @@ points, \emph{hermana} (.29) and \emph{shoes} (.21; other words $\leq$.07), but 
 against one causal pass (maximum difference $3.6\times10^{-7}$).
 
 
-
-\section{Changes since Update 2}\label{sec:changes}
-Update~2 planned six items for the final stage. \textbf{Done:} inter- vs intra-sentential scoring with the macro
-average (Section~\ref{sec:final}); the streaming demo and this paper; bootstrap intervals over source rows;
-a natively causal decoder (XGLM); prefix-only segmentation, measured at test time (Section~\ref{sec:data});
-class weighting for duration;
-new: the leakage audit, the error analysis and the joint hit rate.
-\textbf{Partly done:} a second seed for both encoders, not three for every setting (seeds differ by at most .001);
-a label check for the two Chinese pairs, which we can read, instead of Hindi and Filipino.
-\textbf{Not done:} ordinal regression for duration.
 
 \section{Limitations}
 Word language labels are automatic (script, wordfreq, a MuRIL tagger) and checked only for the two Chinese pairs;
