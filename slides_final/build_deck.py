@@ -117,6 +117,14 @@ def stat(slide, x, y, w, value, label, color=BLUE, vsize=48, tbd=False, h=1.75):
     text(slide, x + 0.25, y + h - 0.7, w - 0.5, 0.65, label, size=13, color=GREY, name='Stat label')
 
 
+def new_tag(slide):
+    """Small pill at the top right: this slide is work done since Update 2."""
+    c = box(slide, 10.55, 0.3, 2.2, 0.34, fill=ORANGE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.5, name='New tag')
+    tf = c.text_frame; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER; tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    r = pp.add_run(); r.text = 'NEW SINCE UPDATE 2'; r.font.size = Pt(11); r.font.bold = True; r.font.color.rgb = WHITE
+
+
 def badge(slide, x, y, label, fill=BLUE, d=0.5, size=16):
     c = box(slide, x, y, d, d, fill=fill, shape=MSO_SHAPE.OVAL, name='Badge')
     tf = c.text_frame; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
@@ -243,35 +251,41 @@ notes(s, 'Speaker 1. The model from Update 2, unchanged for the final runs. Each
       'weight from Update 2. Causality is checked numerically before every run. Hand over to Speaker 2.')
 
 # 4 ---- since update 2
-s = new('Progress since Update 2', 'What the final stage added')
-items = [('Switch types', 'every test position scored as inter- or intra-sentential, macro average'),
-         ('Duration ablation', 'duration head alone vs. multitask; a class-weighted duration loss'),
-         ('Robust estimates', 'second mBERT seed; bootstrap 95% CIs over source rows'),
-         ('Error analysis', 'hits vs. false alarms vs. misses, by kind'),
-         ('Leakage audit', 'end to end, from raw text to prediction'),
-         ('Streaming demo', 'switch probability and anticipated span, word by word')]
+s = new('Progress since Update 2', 'Since Update 2: eight additions, each with a result')
+_xg, _xl = fa['models']['XGLM'], fa['models']['XLM-R']
+_cx = fa['comparisons']['XGLM:XLM-R:f1']
+items = [('Natively causal decoder', f'XGLM: best F1 {f3(_xg["f1_mean"])} (+{_cx["diff"]:.3f} vs XLM-R), lowest σ {f3(_xg["sd_f1"])}'.replace('+0.', '+.')),
+         ('Switch types', 'recall .84 inter vs .59 intra: the opposite of our Update 2 guess'),
+         ('Duration', 'multitask +.008 vs alone (15/15); weighting: 3–6 recall .30 → .47'),
+         ('Robust estimates', 'bootstrap 95% CIs; a second mBERT seed agrees to .0001 F1'),
+         ('Error analysis', '40% of false alarms fire 1–2 words before a real switch'),
+         ('Leakage, end to end', '0 leaks; prefix-only segmentation flips 5 of 381,917 decisions'),
+         ('Label check (zh, yue)', '200 words: 1 wrong language; 22% of switches go to brand names'),
+         ('Streaming demo', 'switch probability and span, word by word, checked causal')]
 for i, (a, b_) in enumerate(items):
     col, row = i % 2, i // 2
-    cx, cy = 0.7 + col * 6.1, 1.8 + row * 1.25
-    badge(s, cx, cy + 0.08, str(i + 1))
-    text(s, cx + 0.75, cy, 5.1, 0.4, a, size=18, bold=True)
-    text(s, cx + 0.75, cy + 0.42, 5.1, 0.6, b_, size=14, color=GREY)
-box(s, 0.7, 5.6, 11.9, 1.0, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.1, name='Not done card')
-text(s, 1.0, 5.72, 11.4, 0.8, [[('Planned but not done: ', {'bold': True, 'color': NAVY}),
-     ('ordinal regression for duration. ', {}),
-     ('Also done: ', {'bold': True, 'color': NAVY}), ('a natively causal decoder (XGLM); a label check for the two Chinese '
-      'pairs; prefix-only segmentation measured.', {})]],
-     size=14, color=GREY, anchor=MSO_ANCHOR.MIDDLE)
-notes(s, 'Speaker 2. Six additions since Update 2, each answering a final checklist item or a gap we listed in '
-      'Update 2: switch-type scoring, a duration-only ablation and a class-weighted duration loss, a second mBERT seed with bootstrap confidence '
-      'intervals, an error analysis, an end-to-end leakage audit and the demo. Be upfront about what we did not do: '
-      'ordinal regression. We also fine-tuned a natively causal decoder, XGLM, checked 200 labels of the two '
-      'Chinese pairs and measured prefix-only segmentation. The final runs used the same code and '
-      'settings on a free Kaggle T4 GPU; XLM-R reproduces Update 2 within .001 F1, mBERT within .002.')
+    cx, cy = 0.7 + col * 6.1, 1.62 + row * 1.04
+    badge(s, cx, cy + 0.06, str(i + 1), fill=ORANGE if i == 0 else BLUE)
+    text(s, cx + 0.75, cy, 5.2, 0.4, a, size=17, bold=True)
+    text(s, cx + 0.75, cy + 0.38, 5.2, 0.55, b_, size=13, color=GREY)
+box(s, 0.7, 5.95, 11.9, 0.78, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.1, name='Not done card')
+text(s, 1.0, 6.0, 11.4, 0.68, [[('Not done: ', {'bold': True, 'color': NAVY}),
+     ('ordinal regression for duration; three seeds for every setting (two for the main ones). ', {}),
+     ('Runs: ', {'bold': True, 'color': NAVY}), ('Kaggle T4, same code and settings; XLM-R reproduces Update 2 within .001.', {})]],
+     size=13, color=GREY, anchor=MSO_ANCHOR.MIDDLE)
+notes(s, 'Speaker 2. This slide is the map of the final stage: eight additions since Update 2, each with its headline '
+      'result. One, the biggest: a decoder pre-trained left to right, XGLM, is the best and most consistent model. '
+      'Two, switch types: intra-sentential switches are much harder, the opposite of what we guessed in Update 2. '
+      'Three, duration: multitask learning helps a little on every pair, and class weighting only moves errors '
+      'between length bins. Four, confidence intervals and a second seed show the differences are real. Five, most '
+      'false alarms are early, not random. Six, leakage: none, end to end, and segmenting the prefix alone changes '
+      '5 decisions out of 381,917. Seven, we hand-checked 200 labels of the two Chinese pairs. Eight, the demo. What '
+      'we did not do: ordinal regression, and three seeds for every setting. The next slides go through them.')
 
 # 5 ---- final synthesis
 xg = fa['models']['XGLM']
 s = new('Final performance synthesis', 'Best: the XGLM decoder, .646 F1 and .599 duration accuracy')
+new_tag(s)
 stat(s, 0.7, 1.7, 3.8, f3(xg['f1_mean']), f'Anticipatory F1 (XGLM), mean of 15 pairs\n95% CI {f3(xg["f1_mean_ci95"][0])}–{f3(xg["f1_mean_ci95"][1])}; XLM-R {f3(xl["f1_mean"])}', h=1.65, color=NAVY)
 stat(s, 0.7, 3.5, 3.8, f3(xg['dur_acc_mean']), f'Duration accuracy at true switches\n95% CI {f3(xg["dur_acc_ci95"][0])}–{f3(xg["dur_acc_ci95"][1])}; XLM-R {f3(xl["dur_acc_mean"])}', h=1.65, color=NAVY)
 stat(s, 0.7, 5.3, 3.8, f'{xgr["summary"]["joint_hit_rate_mean"]*100:.0f}%', 'of switches anticipated AND given the right length',
@@ -298,6 +312,7 @@ notes(s, 'Speaker 2 (checklist: final performance synthesis). Our best model is 
 
 # 6 ---- universality
 s = new('Universality metric σ', 'Every pair improves; the decoder varies least, but gaps remain')
+new_tag(s)
 cd = CategoryChartData()
 cd.categories = [p.replace('–English', '').replace('German–French', 'Ger–Fr') for p in pairs]
 cd.add_series('Naive (current word)', [NAIVE[p] for p in pairs])
@@ -338,6 +353,7 @@ notes(s, 'Speaker 2 (checklist: universality metric). Sigma is the standard devi
 
 # 7 ---- burstiness
 s = new('Burstiness: does multitask learning help duration?', 'Yes, slightly, on all 15 pairs')
+new_tag(s)
 cd = CategoryChartData()
 cd.categories = ['1–2 words', '3–6 words', '7+ words']
 cd.add_series('Duration head alone', [do['dur_bin_recall_mean_over_pairs'][b] for b in ('1-2', '3-6', '7+')])
@@ -378,6 +394,7 @@ notes(s, 'Speaker 3 (checklist: did multitask improve burstiness?). We trained t
 
 # 8 ---- inter vs intra
 s = new('Switch types', 'Intra-sentential switches are much harder')
+new_tag(s)
 cd = CategoryChartData()
 cd.categories = ['Switch recall', 'F1', 'Duration acc.']
 for g in ('inter-sentential', 'intra-sentential'):
@@ -394,7 +411,10 @@ text(s, 8.4, 3.75, 4.3, 3.0, [[('At a sentence boundary ', {'bold': True, 'color
      [('Inside a sentence ', {'bold': True, 'color': NAVY}),
      ('a switch is rare (8.9%) and depends on which word comes next.', {})],
      [('SwitchLingua cs_type agrees: ', {'bold': True, 'color': NAVY}),
-     ('intrasentential rows have the lowest recall (.555).', {})]], size=14, color=GREY, spacing=8)
+     ('intrasentential rows have the lowest recall (.555).', {})],
+     [('Corrects Update 2: ', {'bold': True, 'color': ORANGE}),
+     ('we guessed the gap was in inter-sentential switches; it is intra (F1 .46–.75 across pairs vs .85–.95).', {})]],
+     size=13, color=GREY, spacing=7)
 notes(s, 'Speaker 3 (checklist: inter vs intra). Every test position is either at a sentence boundary or inside a '
       'sentence. The model anticipates 84 percent of switches at a boundary but only 59 percent inside a sentence, '
       'and duration is also worse there. Macro-average recall is .717. Binary accuracy looks the other way only '
@@ -406,6 +426,7 @@ notes(s, 'Speaker 3 (checklist: inter vs intra). Every test position is either a
 
 # 9 ---- qualitative
 s = new('Qualitative analysis', 'Hits vs. false alarms: most errors are near-misses')
+new_tag(s)
 fk = err['false_alarm_kinds']; mk = err['miss_kinds']
 N_TEST = 1242206                       # test positions (counted from preds_test.csv.gz)
 sw = err['hits'] + err['misses']; non_sw = N_TEST - sw
@@ -443,6 +464,7 @@ notes(s, 'Speaker 3 (checklist: qualitative analysis). Across 1.24 million test 
 
 # 10 ---- demo
 s = new('Project demo', 'Word by word: switch probability and anticipated span')
+new_tag(s)
 rows = [('t', 'xₜ', 'P(switch next)', 'Anticipated span', 'Actual next'),
         ('6', 'mi', '.01', '', 'stay'), ('7', 'hermana', '.29', '1–2 words (.42 / .30 / .28)', 'switch, 3–6 (missed)'),
         ('8', 'and', '.02', '', 'stay'), ('11', 'new', '.02', '', 'stay'),
@@ -476,6 +498,7 @@ notes(s, 'Speaker 4 (checklist: project demo). Run the command live if time allo
 
 # 11 ---- leakage
 s = new('Verification', 'No future leakage, end to end')
+new_tag(s)
 stat(s, 0.7, 1.75, 3.8, '0', 'predictions changed by future text\nwith the input up to xₜ unchanged\n(46,776 positions, 15 pairs)', vsize=54)
 stat(s, 4.75, 1.75, 3.8, '96–100%', 'changed for a bidirectional encoder\n(negative control)', color=ORANGE, vsize=40)
 stat(s, 8.8, 1.75, 3.8, '5 / 381,917', 'switch decisions that change when\nzh, yue, ja, vi are segmented from the\nprefix alone; F1 and σ unchanged', color=GREY, vsize=36)
