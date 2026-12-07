@@ -15,7 +15,6 @@ the new-language span will be (`y_dur`), on all 15 language pairs of
 | `github_repo/` | Code: streaming DataLoader, word segmentation and language ID, fixed split, naive baselines, results. See [`github_repo/README.md`](github_repo/README.md) for setup and usage |
 | `report/` | LaTeX source of the Update 1 report (`build_report.py` writes `report.tex` from the result files; then `latexmk -pdf report.tex`) |
 | `report_final/` | **Final paper**: `report.pdf` and its LaTeX source (`latexmk -pdf report.tex`) |
-| `slides_final/` | **Final presentation**: `Final_Presentation.pptx`, generated from the committed results by `build_deck.py` (needs `python-pptx`) |
 
 The SwitchLingua data is licensed and is not included in this repository. Download it from the dataset page;
 `github_repo/README.md` explains where to put it.
@@ -35,8 +34,7 @@ Results on the test split (15 pairs, full training split): XLM-R reaches a mean 
 
 ## Final
 
-Everything for the Final is in `github_repo/` (code, run logs, performance JSONs), `report_final/` (paper) and
-`slides_final/` (presentation):
+Everything for the Final is in `github_repo/` (code, run logs, performance JSONs) and `report_final/` (paper):
 
 * Final runs on a Kaggle T4: XLM-R reaches a mean Anticipatory F1 of 0.627 (95% CI 0.625–0.630) and a duration
   accuracy of 0.591; σ_universality = 0.085, against 0.087–0.088 for two mBERT seeds and 0.102 for the naive

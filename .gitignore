@@ -13,3 +13,6 @@ report/*.out
 report/report.pdf
 # Downloaded papers (copyrighted): local only
 sources/
+
+# presentation deck lives in the team's Google Slides
+slides_final/
