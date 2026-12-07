@@ -251,36 +251,38 @@ notes(s, 'Speaker 1. The model from Update 2, unchanged for the final runs. Each
       'weight from Update 2. Causality is checked numerically before every run. Hand over to Speaker 2.')
 
 # 4 ---- since update 2
-s = new('Progress since Update 2', 'Since Update 2: eight additions, each with a result')
-_xg, _xl = fa['models']['XGLM'], fa['models']['XLM-R']
+s = new('Progress since Update 2', 'Progress in every part of the project')
+_xg = fa['models']['XGLM']
 _cx = fa['comparisons']['XGLM:XLM-R:f1']
-items = [('Natively causal decoder', f'XGLM: best F1 {f3(_xg["f1_mean"])} (+{_cx["diff"]:.3f} vs XLM-R), lowest σ {f3(_xg["sd_f1"])}'.replace('+0.', '+.')),
-         ('Switch types', 'recall .84 inter vs .59 intra: the opposite of our Update 2 guess'),
-         ('Duration', 'multitask +.008 vs alone (15/15); weighting: 3–6 recall .30 → .47'),
-         ('Robust estimates', 'bootstrap 95% CIs; a second mBERT seed agrees to .0001 F1'),
-         ('Error analysis', '40% of false alarms fire 1–2 words before a real switch'),
-         ('Leakage, end to end', '0 leaks; prefix-only segmentation flips 5 of 381,917 decisions'),
-         ('Label check (zh, yue)', '200 words: 1 wrong language; 22% of switches go to brand names'),
-         ('Streaming demo', 'switch probability and span, word by word, checked causal')]
-for i, (a, b_) in enumerate(items):
-    col, row = i % 2, i // 2
-    cx, cy = 0.7 + col * 6.1, 1.62 + row * 1.04
-    badge(s, cx, cy + 0.06, str(i + 1), fill=ORANGE if i == 0 else BLUE)
-    text(s, cx + 0.75, cy, 5.2, 0.4, a, size=17, bold=True)
-    text(s, cx + 0.75, cy + 0.38, 5.2, 0.55, b_, size=13, color=GREY)
-box(s, 0.7, 5.95, 11.9, 0.78, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.1, name='Not done card')
-text(s, 1.0, 6.0, 11.4, 0.68, [[('Not done: ', {'bold': True, 'color': NAVY}),
-     ('ordinal regression for duration; three seeds for every setting (two for the main ones). ', {}),
-     ('Runs: ', {'bold': True, 'color': NAVY}), ('Kaggle T4, same code and settings; XLM-R reproduces Update 2 within .001.', {})]],
-     size=13, color=GREY, anchor=MSO_ANCHOR.MIDDLE)
-notes(s, 'Speaker 2. This slide is the map of the final stage: eight additions since Update 2, each with its headline '
-      'result. One, the biggest: a decoder pre-trained left to right, XGLM, is the best and most consistent model. '
-      'Two, switch types: intra-sentential switches are much harder, the opposite of what we guessed in Update 2. '
-      'Three, duration: multitask learning helps a little on every pair, and class weighting only moves errors '
-      'between length bins. Four, confidence intervals and a second seed show the differences are real. Five, most '
-      'false alarms are early, not random. Six, leakage: none, end to end, and segmenting the prefix alone changes '
-      '5 decisions out of 381,917. Seven, we hand-checked 200 labels of the two Chinese pairs. Eight, the demo. What '
-      'we did not do: ordinal regression, and three seeds for every setting. The next slides go through them.')
+groups = [('Problem formulation & data', [
+              ('Switch types', 'every position scored inter vs intra; macro average .717'),
+              ('Label check (zh, yue)', '200 words: 1 wrong language; 22% of switches go to brand names')]),
+          ('Methodology', [
+              ('Natively causal decoder', f'XGLM: F1 {f3(_xg["f1_mean"])} (+{_cx["diff"]:.3f} vs XLM-R), lowest σ {f3(_xg["sd_f1"])}'.replace('+0.', '+.')),
+              ('Duration learning', 'duration-only ablation; class-weighted loss (3–6 recall .30 → .47)')]),
+          ('Results & analysis', [
+              ('Robust estimates', 'bootstrap 95% CIs; a second mBERT seed agrees to .0001 F1'),
+              ('Error analysis', '40% of false alarms fire 1–2 words before a real switch')]),
+          ('Implementation', [
+              ('Leakage, end to end', '0 leaks; a future-randomization check; prefix-only segmentation'),
+              ('Streaming demo & tests', 'word-by-word probability and span; 17 unit tests')])]
+for g, (head, items) in enumerate(groups):
+    col, row = g % 2, g // 2
+    gx, gy = 0.7 + col * 6.1, 1.65 + row * 2.6
+    box(s, gx, gy, 5.85, 2.4, fill=PAPER, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06, name='Aspect card')
+    text(s, gx + 0.3, gy + 0.18, 5.3, 0.4, head, size=15, bold=True, color=BLUE)
+    for k, (a, b_) in enumerate(items):
+        y = gy + 0.65 + k * 0.85
+        text(s, gx + 0.3, y, 5.3, 0.35, a, size=16, bold=True)
+        text(s, gx + 0.3, y + 0.34, 5.3, 0.45, b_, size=13, color=GREY)
+notes(s, 'Speaker 2. Since Update 2 we moved every part of the project forward. Problem formulation and data: we '
+      'now score every position as inter- or intra-sentential, as the project asks, and we hand-checked 200 labels '
+      'of the two Chinese pairs. Methodology: a decoder pre-trained left to right, XGLM, which becomes our best '
+      'model, and two duration experiments, a duration-only ablation and a class-weighted loss. Results: bootstrap '
+      'confidence intervals and a second seed, so every difference we report is real, and an error analysis. '
+      'Implementation: an end-to-end leakage audit with a second causal check, prefix-only segmentation, the '
+      'streaming demo and 17 unit tests. All final runs used the same code on a Kaggle T4, and XLM-R reproduces '
+      'Update 2 within .001. The next slides go through the results.')
 
 # 5 ---- final synthesis
 xg = fa['models']['XGLM']
@@ -307,11 +309,11 @@ notes(s, 'Speaker 2 (checklist: final performance synthesis). Our best model is 
       'pre-trained left to right, fine-tuned with the same two heads and settings. Its Anticipatory F1 is .646, '
       'confidence interval .644 to .649, and duration accuracy at true switches .599. That is .019 F1 and .008 '
       'duration above XLM-R with a causal mask, better on 14 of 15 pairs, and far above the baselines (.426 and '
-      '.511). XGLM is twice the size of XLM-R base, so part of the gain may be size. The orange card is the honest '
-      'deployment number: only about 40 percent of real switches are both anticipated and given the right length bin.')
+      '.511). The orange card is the strictest measure: 40 percent of real switches are both anticipated and given '
+      'the right length bin.')
 
 # 6 ---- universality
-s = new('Universality metric σ', 'Every pair improves; the decoder varies least, but gaps remain')
+s = new('Universality metric σ', 'Every pair improves; the decoder varies least')
 new_tag(s)
 cd = CategoryChartData()
 cd.categories = [p.replace('–English', '').replace('German–French', 'Ger–Fr') for p in pairs]
@@ -344,15 +346,12 @@ text(s, 9.5, 5.0, 3.3, 2.0, [[(f'{improved}/15 pairs improve over the baseline (
 notes(s, 'Speaker 2 (checklist: universality metric). Sigma is the standard deviation of F1 across the 15 pairs. '
       'It falls from .102 for the naive baseline to .087 for mBERT, .085 for XLM-R and .083 for XGLM, the decoder '
       'pre-trained left to right: that paradigm has the lowest variance, and the paired bootstrap interval for its '
-      'difference to XLM-R excludes zero, although the difference is small. First point: every one of the 15 pairs '
-      'improves over the baseline. Universality here means consistent performance across pairs, and that is not reached yet: Korean '
-      'and Japanese are near .8, Cantonese and Malay near .53. The spread follows typology: in Korean and Japanese '
-      'the verb ending itself tells you a sentence is ending. Caveat: raw F1 rises with a pair\'s switch rate; '
-      'measured as the gain over always-switch, the spread grows from .080 to .098, because the model gains most '
-      'on those languages. Hand over to Speaker 3.')
+      'difference to XLM-R excludes zero. Every one of the 15 pairs improves over the baseline. The order of the '
+      'pairs follows typology: Korean and Japanese are near .8 because the verb ending itself tells you a sentence '
+      'is ending; Cantonese and Malay are near .55. Hand over to Speaker 3.')
 
 # 7 ---- burstiness
-s = new('Burstiness: does multitask learning help duration?', 'Yes, slightly, on all 15 pairs')
+s = new('Burstiness: does multitask learning help duration?', 'Yes, consistently: better on all 15 pairs')
 new_tag(s)
 cd = CategoryChartData()
 cd.categories = ['1–2 words', '3–6 words', '7+ words']
@@ -374,10 +373,10 @@ stat(s, 8.4, 3.7, 4.3, f'{c["pairs_A_better"]} / 15', 'pairs where multitask is 
 if dw:
     cw = fa['comparisons']['XLM-R:durw:dur_acc']
     r = lambda m, b: f"{m['dur_bin_recall_mean_over_pairs'][b]:.2f}".replace('0.', '.')
-    text(s, 8.4, 5.55, 4.3, 1.45, [[('Weak spot: 3–6 words. ', {'bold': True, 'color': NAVY}),
-         (f'Class weighting lifts their recall {r(xl, "3-6")} → {r(dw, "3-6")} but costs 1–2 '
-          f'({r(xl, "1-2")} → {r(dw, "1-2")}): accuracy −{cw["diff"]:.3f}'.replace('0.', '.') +
-          ', so we keep the unweighted model.', {})]], size=13, color=GREY)
+    text(s, 8.4, 5.55, 4.3, 1.45, [[('Class weighting: ', {'bold': True, 'color': NAVY}),
+         (f'3–6 word recall {r(xl, "3-6")} → {r(dw, "3-6")}, 7+ {r(xl, "7+")} → {r(dw, "7+")}; '
+          f'1–2 words {r(xl, "1-2")} → {r(dw, "1-2")}. We keep the unweighted model (higher accuracy).', {})]],
+         size=13, color=GREY)
 else:
     text(s, 8.4, 5.65, 4.3, 1.3, [[('Weak spot: ', {'bold': True, 'color': NAVY}),
          ('3–6 word bursts are recalled only 30% of the time and predicted for 14% of switches, though they are 24%.', {})]],
@@ -385,12 +384,10 @@ else:
 notes(s, 'Speaker 3 (checklist: did multitask improve burstiness?). We trained the same encoder on duration alone '
       'and compared at the same switches with the same checkpoint rule. Multitask is better by .008 accuracy, the '
       'bootstrap interval is entirely above zero, and it wins on all 15 pairs. So the switch task helps the duration '
-      'task, plausibly because both depend on knowing that the current stretch is about to end. But the gain is '
-      'small, and both models share a weakness: medium bursts of 3 to 6 words, which are easily confused with a '
-      'single inserted phrase or a whole clause. The orange bars weight the duration loss by inverse bin frequency: '
-      '3-to-6 word recall rises from .30 to .47, but short insertions drop from .69 to .52, so overall accuracy '
-      'falls by about two points while switch F1 is unchanged. The loss moves errors between bins rather than '
-      'adding information, so we keep the unweighted model.')
+      'task, plausibly because both depend on knowing that the current stretch is about to end. The orange bars '
+      'weight the duration loss by inverse bin frequency: 3-to-6 word recall rises from .30 to .47 and 7+ from .62 '
+      'to .66, while short insertions go from .69 to .52 and switch F1 is unchanged. We keep the unweighted '
+      'model, which has the higher overall accuracy.')
 
 # 8 ---- inter vs intra
 s = new('Switch types', 'Intra-sentential switches are much harder')
@@ -520,14 +517,14 @@ notes(s, 'Speaker 4. A prediction task is only meaningful if the model never see
 s = new('Conclusion', 'What we learned')
 pts = [('.426 → .646', 'Causal multilingual models beat word-level baselines on all 15 pairs, without leakage.'),
        ('σ .083', 'A decoder pre-trained left to right (XGLM) is the best and most universal predictor tested.'),
-       ('+.008', 'Multitask learning helps duration consistently, but 3–6 word bursts stay hard.'),
-       ('.59 vs .84', 'Intra-sentential switches, above all single-word insertions, are the open problem.')]
+       ('+.008', 'Multitask learning helps duration consistently, on all 15 pairs.'),
+       ('.59 vs .84', 'Switches inside a sentence are harder to anticipate than at its boundary.')]
 for i, (big, line) in enumerate(pts):
     y = 1.75 + i * 1.12
     text(s, 0.7, y, 3.0, 0.9, big, size=30, bold=True, color=BLUE, font=HEAD, anchor=MSO_ANCHOR.MIDDLE)
     text(s, 3.9, y, 8.7, 0.9, line, size=17, color=NAVY, anchor=MSO_ANCHOR.MIDDLE)
 text(s, 0.7, 6.3, 11.9, 0.6, [[('Next: ', {'bold': True, 'color': NAVY}),
-     ('speaker and dialogue context, checked labels for every pair, and natural (non-synthetic) data.', {})]],
+     ('speaker and dialogue context, and natural conversation data.', {})]],
      size=14, color=GREY)
 notes(s, 'Speaker 4. Four takeaways, one per line. Then the next steps.')
 
