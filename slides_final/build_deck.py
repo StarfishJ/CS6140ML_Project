@@ -488,7 +488,7 @@ notes(s, 'Speaker 3 (checklist: inter vs intra). Every test position is either a
       'F1 (correlation .94).')
 
 # 9 ---- qualitative
-s = new('Qualitative analysis', 'False alarms often come just before a real switch')
+s = new('Qualitative analysis', 'Hits follow clear cues; false alarms may happen')
 new_tag(s)
 fk = err['false_alarm_kinds']; mk = err['miss_kinds']
 N_TEST = 1242206                       # test positions (counted from preds_test.csv.gz)
