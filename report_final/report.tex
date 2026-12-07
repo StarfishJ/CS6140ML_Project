@@ -80,7 +80,7 @@ transcripts.
 
 Winata et al.~\cite{winata2018multitask} addressed the same Mandarin--English language-modeling problem with
 multitask learning. They trained an LSTM language model jointly with part-of-speech tagging as an auxiliary task,
-sharing the recurrent layers between the two objectives. Although the auxiliary task lowered perplexity on SEAME, the
+feeding a shared part-of-speech embedding to two LSTMs whose hidden states are summed to predict the next word. Although the auxiliary task lowered perplexity on SEAME, the
 gain depends on tagger output for code-switched text, and only one pair was studied.
 
 Pratapa et al.~\cite{pratapa2018language} addressed the shortage of real code-mixed text for training language
@@ -97,7 +97,7 @@ perplexity from 65.71 to 59.74, perplexity at switch points stayed very high, an
 \textbf{Language identification in code-switched text.} Solorio et al.~\cite{solorio2014overview} addressed identifying
 the language of each word in code-switched social-media text, through the first shared task on Spanish--English,
 Nepali--English, Mandarin--English and Modern Standard Arabic--dialectal Arabic. Seven teams submitted systems
-ranging from rule-based character n-gram methods to SVMs and CRFs. Although the best F-measure reached 97.7\% for
+ranging from rule-based character n-gram methods to SVMs and CRFs. Although the best tweet-level F-measure for detecting code-switched tweets reached 97.7\% for
 Nepali--English, it was only 41.7\% on one Arabic test set, so closely related varieties were much harder.
 
 Molina et al.~\cite{molina2016overview} addressed the same problem in a second shared task, on Spanish--English and
@@ -116,11 +116,23 @@ English--Spanish text. They built GLUECoS with six tasks, from language ID to a 
 cross-lingual embeddings, mBERT, and mBERT further trained with masked-LM on synthetic code-switched text. Although
 the modified mBERT was best on most tasks, NLI reached only 63.1\%, little above chance, on only two pairs.
 
+Zhang et al.~\cite{zhang2023multilingual} addressed whether multilingual large language models handle code-switched
+text. They prompted BLOOMZ, mT0, XGLM and ChatGPT on sentiment analysis, machine translation, summarization and
+word-level language ID, and compared them with fine-tuned XLM-R, mBERT and mT0. Although prompting was promising on
+some tasks, it stayed well below much smaller fine-tuned models, and zero-shot language ID failed on every model, which
+supports fine-tuning an encoder rather than prompting a large model.
+
 \textbf{Transformers and multilingual encoders.} Vaswani et al.~\cite{vaswani2017attention} addressed sequence
 transduction without recurrence. They proposed the Transformer, built only from attention, whose decoder masks every
 position after the current one so that each prediction depends only on earlier tokens. Although it reached 28.4 BLEU
 on WMT14 English--German at a fraction of earlier training cost, its masked decoder was trained from scratch per task;
 we apply the same look-ahead mask to encoders pre-trained without it.
+
+Ma et al.~\cite{ma2019stacl} addressed simultaneous translation, which must produce output before the source sentence
+ends. They trained a prefix-to-prefix model with a ``wait-$k$'' policy that stays $k$ words behind the source, and showed
+that it learns to anticipate implicitly, for example predicting an English verb from the first four Chinese words, with
+low latency and reasonable BLEU on Chinese--English and German--English in both directions. Although it is the closest
+precedent for predicting from a prefix, it anticipates content to translate, not the speaker's next language.
 
 Devlin et al.~\cite{devlin2019bert} addressed pre-training language representations that transfer to many tasks with
 little task-specific design. They pre-trained BERT, a Transformer encoder, with masked language modeling and
@@ -131,7 +143,7 @@ mask.
 Pires et al.~\cite{pires2019multilingual} addressed how well multilingual BERT transfers across languages. They
 fine-tuned it for NER and POS tagging in one language, evaluated it zero-shot on others, and tested POS tagging on
 code-switched Hindi--English written in Devanagari and in romanized form. Although transfer worked best between
-typologically similar languages, accuracy fell from 86.6\% to 50.4\% when the Hindi was romanized, which motivates our
+typologically similar languages, accuracy of a model fine-tuned only on monolingual data fell from 86.6\% to 50.4\% when the Hindi was romanized, which motivates our
 separate romanized-Hindi language ID.
 
 Conneau et al.~\cite{conneau2020xlmr} addressed cross-lingual representation learning for many languages, including
@@ -173,7 +185,7 @@ away from frequent ones, the trade-off we observe for duration.
 
 Koehn~\cite{koehn2004significance} addressed whether differences between evaluation scores are significant. He used
 bootstrap resampling of test sentences to estimate confidence intervals and to compare systems in pairs, showing that
-small test sets often cannot separate them. Although designed for machine translation, the paired bootstrap applies
+small test sets cannot separate systems whose true difference is small. Although designed for machine translation, the paired bootstrap applies
 to any corpus-level metric, such as our mean F1 and its standard deviation across pairs.
 
 Xie et al.~\cite{xie2025switchlingua} addressed the lack of large, multilingual code-switching data. They built
@@ -327,17 +339,17 @@ $10^{-5}$ relative difference, and a bidirectional encoder fails the same check,
 (2) Changing the logits at positions labelled $-1$ leaves $L_{dur}$ unchanged and their gradients are exactly zero.
 (3) A batch without switches gives a finite loss. (4) Each head alone sends gradient into the shared encoder.
 (5) Step-0 losses are $\ln 2$ and $\ln 3$. (6) Labels sit only at word-final subwords, never on padding.
-Eleven tests added for the final stage cover switch-type scoring, skipped pairs, prefix segmentation, the demo's
+Ten tests added for the final stage cover switch-type scoring, skipped pairs, prefix segmentation, the demo's
 word units, the threshold search, duration class weights, gradient checkpointing and a natively causal decoder. A second
 causal check replaces every token after $x_t$ by a random one at the same length and requires $h_t$ to stay the
 same; it is exactly 0 on the real encoders and catches a bidirectional one.
 Before every training run the causal check is repeated on 32 random positions of the real encoder, and the run stops
-if it fails; on XLM-R the one-pass and prefix-only logits agreed to within $4\times10^{-5}$.
+if it fails; on XLM-R the one-pass and prefix-only hidden states agreed to within $7\times10^{-7}$ relative difference.
 
 \subsection{Training and evaluation protocol}
 Every run trains on the full training split of all 15 pairs (4.34M word positions) for two epochs (34,834 steps of
 16 utterances), with AdamW, learning rate $2\times10^{-5}$ for the encoder and $10^{-4}$ for the heads, 6\% warm-up
-and linear decay, and gradient clipping at 1. No utterance exceeded the 256-token limit. Validation (all rows) is
+and linear decay, and gradient clipping at 1. Inputs are cut at 256 tokens, which drops 103--117 labelled training positions (none in validation or test). Validation (all rows) is
 scored every 2,000 steps and the checkpoint with the best mean validation F1 is kept. As for the baselines, per-pair
 thresholds are tuned on validation and the test split is used once. Because every training row is used, the random
 seed changes only the head initialization, dropout and data order. The Update~2 runs used one RTX Pro 6000 GPU of the
