@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{23}
+\begin{thebibliography}{25}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -177,6 +177,23 @@
 \href{https://doi.org/10.18653/v1/P19-1441}{doi:\nolinkurl{10.18653/v1/P19-1441}}
 
 
+\bibitem[Ma et~al\mbox{.}(2019)]%
+        {ma2019stacl}
+\bibfield{author}{\bibinfo{person}{Mingbo Ma}, \bibinfo{person}{Liang Huang},
+  \bibinfo{person}{Hao Xiong}, \bibinfo{person}{Renjie Zheng},
+  \bibinfo{person}{Kaibo Liu}, \bibinfo{person}{Baigong Zheng},
+  \bibinfo{person}{Chuanqiang Zhang}, \bibinfo{person}{Zhongjun He},
+  \bibinfo{person}{Hairong Liu}, \bibinfo{person}{Xing Li},
+  \bibinfo{person}{Hua Wu}, {and} \bibinfo{person}{Haifeng Wang}.}
+  \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{{STACL}: Simultaneous Translation with Implicit
+  Anticipation and Controllable Latency using Prefix-to-Prefix Framework}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 57th Annual Meeting of the
+  Association for Computational Linguistics (ACL)}}.
+  \bibinfo{pages}{3025--3036}.
+\newblock
+
+
 \bibitem[Molina et~al\mbox{.}(2016)]%
         {molina2016overview}
 \bibfield{author}{\bibinfo{person}{Giovanni Molina}, \bibinfo{person}{Fahad
@@ -337,6 +354,19 @@
 \newblock
 \newblock
 \shownote{arXiv:2506.00087}.
+
+
+\bibitem[Zhang et~al\mbox{.}(2023)]%
+        {zhang2023multilingual}
+\bibfield{author}{\bibinfo{person}{Ruochen Zhang}, \bibinfo{person}{Samuel
+  Cahyawijaya}, \bibinfo{person}{Jan Christian~Blaise Cruz},
+  \bibinfo{person}{Genta~Indra Winata}, {and} \bibinfo{person}{Alham~Fikri
+  Aji}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Multilingual Large Language Models Are Not (Yet)
+  Code-Switchers}. In \bibinfo{booktitle}{\emph{Proceedings of the 2023
+  Conference on Empirical Methods in Natural Language Processing (EMNLP)}}.
+  \bibinfo{pages}{12567--12582}.
+\newblock
 
 
 \end{thebibliography}
