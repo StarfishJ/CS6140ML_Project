@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{21}
+\begin{thebibliography}{23}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -89,6 +89,18 @@
 \href{https://doi.org/10.18653/v1/2020.acl-main.747}{doi:\nolinkurl{10.18653/v1/2020.acl-main.747}}
 
 
+\bibitem[Cui et~al\mbox{.}(2019)]%
+        {cui2019classbalanced}
+\bibfield{author}{\bibinfo{person}{Yin Cui}, \bibinfo{person}{Menglin Jia},
+  \bibinfo{person}{Tsung-Yi Lin}, \bibinfo{person}{Yang Song}, {and}
+  \bibinfo{person}{Serge Belongie}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Class-Balanced Loss Based on Effective Number of
+  Samples}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF Conference
+  on Computer Vision and Pattern Recognition (CVPR)}}.
+  \bibinfo{pages}{9268--9277}.
+\newblock
+
+
 \bibitem[Devlin et~al\mbox{.}(2019)]%
         {devlin2019bert}
 \bibfield{author}{\bibinfo{person}{Jacob Devlin}, \bibinfo{person}{Ming-Wei
@@ -126,6 +138,17 @@
   \bibinfo{pages}{3575--3585}.
 \newblock
 \href{https://doi.org/10.18653/v1/2020.acl-main.329}{doi:\nolinkurl{10.18653/v1/2020.acl-main.329}}
+
+
+\bibitem[Koehn(2004)]%
+        {koehn2004significance}
+\bibfield{author}{\bibinfo{person}{Philipp Koehn}.}
+  \bibinfo{year}{2004}\natexlab{}.
+\newblock \showarticletitle{Statistical Significance Tests for Machine
+  Translation Evaluation}. In \bibinfo{booktitle}{\emph{Proceedings of the 2004
+  Conference on Empirical Methods in Natural Language Processing (EMNLP)}}.
+  \bibinfo{pages}{388--395}.
+\newblock
 
 
 \bibitem[Lin et~al\mbox{.}(2022)]%
